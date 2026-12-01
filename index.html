@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>AI Smart Music Practice Studio</title>
+<style>
+:root {
+  --bg: #F7F8FC; --card: #FFFFFF; --primary: #6366F1; --primary-strong: #4F46E5; --on-primary: #FFFFFF;
+  --secondary: #8B5CF6; --accent: #F59E0B; --text: #1F2937; --muted: #4B5563; --border: #D5D9E6;
+  --stage: #E6E9F2; --hover: #EEF0FA; --warn-bg: #FEF3C7; --warn-text: #78350F; --danger: #B91C1C;
+  --radius: 12px; --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 8px 24px rgba(15, 23, 42, .06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1020; --card: #151C30; --primary: #818CF8; --primary-strong: #818CF8; --on-primary: #0B1020;
+    --secondary: #A78BFA; --text: #F8FAFC; --muted: #C5CBDB; --border: #2B3555;
+    --stage: #0F1528; --hover: #1E2742; --warn-bg: #4A3508; --warn-text: #FDE68A; --danger: #FCA5A5;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B1020; --card: #151C30; --primary: #818CF8; --primary-strong: #818CF8; --on-primary: #0B1020;
+  --secondary: #A78BFA; --text: #F8FAFC; --muted: #C5CBDB; --border: #2B3555;
+  --stage: #0F1528; --hover: #1E2742; --warn-bg: #4A3508; --warn-text: #FDE68A; --danger: #FCA5A5;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+}
+* { box-sizing: border-box; }
+html { font-family: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.45; }
+h1, h2, p, ul, fieldset { margin: 0; padding: 0; }
+ul { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+[hidden] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; inset-block-start: -4rem; inset-inline-start: .5rem; z-index: 60; background: var(--card); color: var(--text); padding: .5rem .75rem; border-radius: 8px; box-shadow: var(--shadow); }
+.skip:focus { inset-block-start: .5rem; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.top { position: sticky; inset-block-start: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .5rem 1rem; background: var(--card); border-block-end: 1px solid var(--border); }
+.brand { display: flex; align-items: center; gap: .5rem; font-weight: 700; letter-spacing: -.01em; margin-inline-end: auto; min-width: 0; }
+.brand span.logo { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, var(--primary-strong), var(--secondary)); color: #fff; flex: none; }
+.brand b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 34px; padding: 0 .8rem; border: 1px solid var(--border); border-radius: 9px; background: var(--card); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .15s, transform .05s; }
+.btn:hover:not(:disabled) { background: var(--hover); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.primary { background: var(--primary-strong); border-color: var(--primary-strong); color: var(--on-primary); }
+.btn.primary:hover:not(:disabled) { background: var(--primary-strong); filter: brightness(1.08); }
+.btn[aria-pressed="true"] { background: var(--primary-strong); border-color: var(--primary-strong); color: var(--on-primary); }
+.btn.small { min-height: 26px; padding: 0 .5rem; font-size: 12px; font-weight: 500; border-radius: 7px; }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.icon { padding: 0; width: 34px; }
+.seg { display: inline-flex; }
+.seg .btn { border-radius: 0; margin-inline-start: -1px; }
+.seg .btn:first-child, .seg .btn[hidden] + .btn { border-start-start-radius: 9px; border-end-start-radius: 9px; margin-inline-start: 0; }
+.seg .btn:last-child { border-start-end-radius: 9px; border-end-end-radius: 9px; }
+
+label { font-size: 12px; font-weight: 600; }
+input[type="number"], input[type="text"], select, textarea { width: 100%; min-height: 34px; padding: .3rem .5rem; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; }
+textarea { resize: vertical; }
+input[type="range"] { accent-color: var(--primary); }
+.field { display: grid; gap: .2rem; min-width: 0; }
+
+#warn { margin: .6rem 1rem 0; padding: .5rem .75rem; border-radius: 8px; border: 1px solid var(--accent); background: var(--warn-bg); color: var(--warn-text); }
+
+.grid { flex: 1; display: grid; gap: .9rem; padding: .9rem 1rem 1.2rem; grid-template-columns: 16rem minmax(0, 1fr) 19rem; align-items: start; }
+.grid.no-lib { grid-template-columns: minmax(0, 1fr) 19rem; }
+.grid.no-lib #library { display: none; }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: .8rem; display: grid; gap: 1rem; }
+.panel h2 { font-size: 13px; font-weight: 700; }
+.panel section { display: grid; gap: .45rem; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.muted { color: var(--muted); }
+.small-text { font-size: 12px; }
+
+#score-list li { display: flex; align-items: center; gap: .2rem; }
+.pick { flex: 1; min-width: 0; text-align: start; padding: .35rem .5rem; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick:hover { background: var(--hover); }
+.pick[aria-current="true"] { background: var(--hover); font-weight: 700; box-shadow: inset 3px 0 0 var(--primary); }
+.card-item { border: 1px solid var(--border); border-radius: 9px; padding: .45rem .5rem; }
+.card-item .pick { display: block; width: 100%; white-space: normal; padding: .1rem .2rem; }
+.card-item .pick b, .card-item .pick span { display: block; overflow-wrap: anywhere; }
+.card-item .acts { display: flex; justify-content: flex-end; gap: .2rem; margin-block-start: .25rem; }
+#log-list li { padding: .35rem 0; border-block-end: 1px solid var(--border); font-size: 12px; }
+#log-list li:last-child { border: 0; }
+details.note summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+details.note p { font-size: 12px; margin-block-start: .3rem; }
+
+#score-area { display: grid; gap: .55rem; min-width: 0; outline: none; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.toolbar .end { margin-inline-start: auto; display: flex; align-items: center; gap: .3rem; }
+.info { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; font-size: 12px; }
+.info h1 { font-size: 14px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: .2rem .8rem; }
+.legend li { display: flex; align-items: center; gap: .3rem; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.sw.start { background: rgba(56, 189, 248, .45); border: 2px solid #0284C7; }
+.sw.current { background: rgba(139, 92, 246, .45); border: 2px solid #6D28D9; }
+.sw.region { background: rgba(253, 224, 71, .7); border: 1px solid #CA8A04; }
+.sw.end { background: rgba(253, 186, 116, .35); border: 2px dashed #EA580C; }
+
+.stage { position: relative; }
+.viewport { position: relative; height: 60dvh; min-height: 22rem; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--stage); }
+.viewport.dropping { outline: 2px solid var(--primary); outline-offset: 2px; }
+.sheet-wrap { display: flex; width: max-content; min-width: 100%; justify-content: center; padding: 16px; }
+.sheet { position: relative; background: #fff; box-shadow: 0 2px 10px rgba(15, 23, 42, .18); }
+.sheet svg, .sheet img, .sheet canvas { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+.mbtn { position: absolute; border: 0; padding: 0; background: transparent; border-radius: 6px; cursor: pointer; }
+.mbtn:hover { background: rgba(99, 102, 241, .1); }
+.mbtn:focus-visible { outline: 2px solid #4338CA; outline-offset: -2px; }
+.shade { position: absolute; pointer-events: none; }
+.shade i { position: absolute; inset: 0; border-radius: 6px; mix-blend-mode: multiply; }
+.shade.start i { background: rgba(56, 189, 248, .32); border: 2px solid #0284C7; }
+.shade.end i { background: rgba(253, 186, 116, .28); border: 2px dashed #EA580C; }
+.shade.region i { background: rgba(253, 224, 71, .4); border: 1px solid #CA8A04; }
+.shade b { position: absolute; inset-inline-start: 0; inset-block-start: -19px; padding: 2px 6px; border-radius: 4px; color: #fff; font-size: 11px; line-height: 1.2; white-space: nowrap; }
+.shade.start b { background: #075985; } .shade.end b { background: #9A3412; } .shade.region b { background: #854D0E; }
+.fade { animation: fade .3s ease-out; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fade { animation: none; } * { scroll-behavior: auto !important; } }
+.layer { position: absolute; inset: 0; }
+.layer.off { pointer-events: none; }
+.layer.on { cursor: crosshair; touch-action: none; }
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+#count span { display: grid; place-items: center; width: 7rem; height: 7rem; border-radius: 50%; background: rgba(17, 24, 39, .85); color: #fff; font-size: 3.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+#drop { border-radius: var(--radius); background: color-mix(in srgb, var(--card) 85%, transparent); font-weight: 700; }
+#busy span { padding: .5rem .9rem; border-radius: 999px; background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow); font-weight: 600; }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .7rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.controls .end { margin-inline-start: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+#run-text { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 0; }
+#run-text small { display: block; font-weight: 400; }
+.dots { display: flex; gap: 6px; align-items: center; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--muted); transition: transform .07s; }
+.dots i.on { background: var(--text); transform: scale(1.25); }
+.dots i.on.strong { background: var(--primary); border-color: var(--primary); transform: scale(1.5); }
+.bpm { display: flex; align-items: end; gap: .5rem; }
+.bpm .field { width: 5rem; }
+.bpm input[type="range"] { width: 8rem; margin-block-end: .55rem; }
+
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.cols4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.cols4 legend, .cols2 legend { font-size: 12px; font-weight: 600; margin-block-end: .3rem; }
+.check { display: flex; align-items: center; gap: .4rem; min-height: 34px; }
+.check input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+#toasts { position: fixed; inset-block-end: 1rem; inset-inline-end: 1rem; z-index: 80; display: grid; gap: .4rem; max-width: min(26rem, calc(100vw - 2rem)); }
+.toast { padding: .6rem .8rem; border-radius: 10px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-inline-start: 4px solid var(--primary); box-shadow: var(--shadow); }
+.toast.error { border-inline-start-color: var(--danger); }
+dialog { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--text); padding: 1.1rem; max-width: min(26rem, calc(100vw - 2rem)); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(2, 6, 23, .55); }
+dialog h2 { font-size: 15px; margin-block-end: .4rem; }
+dialog .acts { display: flex; justify-content: flex-end; gap: .5rem; margin-block-start: 1rem; }
+.btn.danger { background: #B91C1C; border-color: #B91C1C; color: #fff; }
+
+#score-area:fullscreen { background: var(--bg); padding: .75rem; grid-template-rows: auto auto 1fr auto; }
+#score-area:fullscreen .stage, #score-area:fullscreen .viewport { height: 100%; min-height: 0; }
+
+@media (max-width: 1199px) {
+  .grid { grid-template-columns: 15rem minmax(0, 1fr); }
+  .grid.no-lib { grid-template-columns: minmax(0, 1fr); }
+  #settings { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+}
+@media (max-width: 767px) {
+  .grid, .grid.no-lib { grid-template-columns: minmax(0, 1fr); padding: .6rem; }
+  #score-area { order: 1; } #settings { order: 2; } #library { order: 3; }
+  .viewport { height: 56dvh; }
+  .controls .end { margin-inline-start: 0; }
+}
+@media (forced-colors: active) {
+  .shade i, .sw { forced-color-adjust: none; }
+  .btn[aria-pressed="true"] { outline: 2px solid Highlight; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#score-area">악보로 건너뛰기</a>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="18" r="4"/><path d="M12 18V2l7 4"/></svg></span>
+    <b>AI Smart Music Practice Studio</b>
+  </div>
+  <div class="top-actions">
+    <button type="button" class="btn primary" id="btn-upload">악보 업로드</button>
+    <input type="file" id="file" class="vh" tabindex="-1" aria-hidden="true" multiple accept=".pdf,.png,.jpg,.jpeg,.musicxml,.xml,.mxl,.mid,.midi,application/pdf,image/png,image/jpeg,audio/midi">
+    <label class="vh" for="instrument">악기</label>
+    <select id="instrument" style="width:auto">
+      <option value="piano">피아노</option>
+      <option value="violin">바이올린</option>
+    </select>
+    <button type="button" class="btn" id="btn-theme" aria-pressed="false">다크 모드</button>
+    <button type="button" class="btn" id="btn-wipe">저장 데이터 삭제</button>
+  </div>
+</header>
+<p id="warn" role="alert" hidden></p>
+
+<main class="grid" id="grid">
+  <aside id="library" class="panel" aria-label="악보와 저장한 구간">
+    <section>
+      <h2>악보</h2>
+      <ul id="score-list"></ul>
+    </section>
+    <section>
+      <h2 id="sections-h" tabindex="-1">연습 구간 <span id="sections-n" class="muted"></span></h2>
+      <details class="note">
+        <summary>이 브라우저에 저장됨</summary>
+        <p>연습 구간과 연습 기록은 이 브라우저(LocalStorage)에만 저장되고 서버로 전송되지 않습니다. 다른 브라우저나 기기와 동기화되지 않으며, 브라우저 데이터를 지우면 함께 삭제됩니다. 악보 파일 자체는 저장되지 않으므로, 새로고침 뒤에는 같은 이름의 파일을 다시 올리면 저장한 구간을 불러올 수 있습니다.</p>
+      </details>
+      <p id="section-empty" class="muted">저장한 구간이 없습니다.</p>
+      <ul id="section-list" style="display:grid;gap:.4rem"></ul>
+    </section>
+    <section>
+      <div class="row">
+        <h2>최근 연습 기록</h2>
+        <button type="button" class="btn small ghost" id="btn-clear-log" hidden>기록 지우기</button>
+      </div>
+      <p id="log-empty" class="muted">아직 연습 기록이 없습니다.</p>
+      <ul id="log-list"></ul>
+    </section>
+  </aside>
+
+  <section id="score-area" tabindex="-1" aria-label="악보">
+    <div class="toolbar">
+      <button type="button" class="btn icon" id="btn-lib" aria-label="악보와 구간 목록" aria-expanded="true" aria-controls="library">☰</button>
+      <div class="seg" role="group" aria-label="악보에서 지정할 대상">
+        <button type="button" class="btn" data-tool="pan" aria-pressed="false">이동</button>
+        <button type="button" class="btn" data-tool="start" aria-pressed="true">▶ 시작 위치</button>
+        <button type="button" class="btn" data-tool="end" aria-pressed="false">종료 위치</button>
+        <button type="button" class="btn" data-tool="region" aria-pressed="false">반복 구간</button>
+      </div>
+      <div class="seg" id="pager" role="group" aria-label="페이지 이동" hidden>
+        <button type="button" class="btn" id="btn-prev-page">이전 쪽</button>
+        <button type="button" class="btn" id="page-label" disabled>1 / 1</button>
+        <button type="button" class="btn" id="btn-next-page">다음 쪽</button>
+      </div>
+      <div class="end">
+        <button type="button" class="btn icon" id="btn-zoom-out" aria-label="축소">−</button>
+        <button type="button" class="btn ghost" id="btn-zoom-reset" aria-label="확대 비율 100%로" style="width:4rem">100%</button>
+        <button type="button" class="btn icon" id="btn-zoom-in" aria-label="확대">+</button>
+        <button type="button" class="btn" id="btn-full" aria-pressed="false">전체 화면</button>
+      </div>
+    </div>
+    <div class="info">
+      <h1 id="score-name"></h1>
+      <span id="score-facts"></span>
+      <ul class="legend" aria-label="음영 범례">
+        <li><span class="sw start" aria-hidden="true"></span>시작 위치</li>
+        <li id="legend-current"><span class="sw current" aria-hidden="true"></span>연주 중</li>
+        <li><span class="sw region" aria-hidden="true"></span>반복 구간</li>
+        <li><span class="sw end" aria-hidden="true"></span>종료 위치</li>
+      </ul>
+    </div>
+    <div class="stage" id="stage">
+      <div class="viewport" id="view"><div class="sheet-wrap"><div class="sheet" id="sheet"></div></div></div>
+      <div class="overlay" id="count" hidden><span></span></div>
+      <div class="overlay" id="busy" hidden><span></span></div>
+      <div class="overlay" id="drop" hidden>여기에 놓아 악보 열기 (PDF, PNG, JPG, MusicXML, MXL, MIDI)</div>
+    </div>
+    <div class="controls">
+      <button type="button" class="btn primary" id="btn-start">▶ 연습 시작</button>
+      <button type="button" class="btn" id="btn-pause" hidden>일시정지</button>
+      <button type="button" class="btn primary" id="btn-resume" hidden>이어서</button>
+      <button type="button" class="btn" id="btn-stop" hidden>정지</button>
+      <button type="button" class="btn" id="btn-next-rep" hidden>다음 반복</button>
+      <button type="button" class="btn icon" id="btn-prev-measure" aria-label="시작 위치를 이전 마디로">◀</button>
+      <button type="button" class="btn icon" id="btn-next-measure" aria-label="시작 위치를 다음 마디로">▶</button>
+      <p id="run-text" aria-live="polite"></p>
+      <div class="end">
+        <div class="dots" id="dots" role="img" aria-label="박자 표시 꺼짐"></div>
+        <button type="button" class="btn" id="btn-metro" aria-pressed="false">메트로놈</button>
+        <div class="bpm">
+          <div class="field"><label for="bpm">BPM</label><input type="number" id="bpm" inputmode="numeric" min="30" max="240" value="80"></div>
+          <input type="range" id="bpm-range" aria-label="BPM" min="30" max="240" step="1" value="80">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside id="settings" class="panel" aria-label="연습 설정">
+    <form id="section-form">
+      <section>
+        <h2 id="form-title">반복 연습 구간</h2>
+        <fieldset class="cols2" id="fs-measures">
+          <div class="field"><label for="f-start">시작 (몇 번째 마디)</label><input type="number" id="f-start" inputmode="numeric" min="1"></div>
+          <div class="field"><label for="f-end">종료 (몇 번째 마디)</label><input type="number" id="f-end" inputmode="numeric" min="1" placeholder="끝까지"></div>
+        </fieldset>
+        <fieldset class="cols4" id="fs-box" hidden>
+          <legend>시작 위치 상자 (악보 크기 대비 %)</legend>
+          <div class="field"><label for="f-bx">왼쪽</label><input type="number" id="f-bx" inputmode="numeric" min="0" max="99"></div>
+          <div class="field"><label for="f-by">위</label><input type="number" id="f-by" inputmode="numeric" min="0" max="99"></div>
+          <div class="field"><label for="f-bw">너비</label><input type="number" id="f-bw" inputmode="numeric" min="1" max="100"></div>
+          <div class="field"><label for="f-bh">높이</label><input type="number" id="f-bh" inputmode="numeric" min="1" max="100"></div>
+        </fieldset>
+        <div class="cols3">
+          <div class="field"><label for="reps">반복 횟수</label><input type="number" id="reps" inputmode="numeric" min="1" max="50" value="3"></div>
+          <div class="field"><label for="target-bpm">목표 BPM</label><input type="number" id="target-bpm" inputmode="numeric" min="30" max="240" value="80"></div>
+          <div class="field"><label for="wait">대기 (초)</label><input type="number" id="wait" inputmode="numeric" min="0" max="60" value="2"></div>
+        </div>
+        <p id="ramp" class="small-text"></p>
+        <div class="field"><label for="section-name">구간 이름</label><input type="text" id="section-name" maxlength="60" aria-describedby="section-hint"></div>
+        <div class="field"><label for="memo">메모</label><textarea id="memo" rows="2" maxlength="300"></textarea></div>
+        <p id="section-hint" class="small-text"></p>
+        <div style="display:flex;gap:.5rem">
+          <button type="submit" class="btn primary" id="btn-save" disabled>구간 저장</button>
+          <button type="button" class="btn" id="btn-cancel-edit" hidden>수정 취소</button>
+        </div>
+      </section>
+    </form>
+    <section>
+      <h2>메트로놈</h2>
+      <div class="cols2">
+        <div class="field"><label for="beats">한 마디 박 수</label>
+          <select id="beats"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>9</option><option>12</option></select></div>
+        <div class="check" style="align-self:end"><input type="checkbox" id="accent" checked><label for="accent">첫 박 강조</label></div>
+      </div>
+      <div class="field"><label for="volume" id="volume-label">음량 70%</label><input type="range" id="volume" min="0" max="100" step="5" value="70"></div>
+      <p class="small-text" id="metro-note" hidden>구조가 있는 악보(MusicXML·MXL·MIDI)를 연습하는 동안에는 악보의 박자표를 따릅니다.</p>
+    </section>
+  </aside>
+</main>
+
+<div id="toasts"></div>
+<p class="vh" id="live" role="status" aria-live="polite" aria-atomic="true"></p>
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title"></h2>
+  <p id="confirm-desc"></p>
+  <div class="acts">
+    <button type="button" class="btn" id="confirm-no">취소</button>
+    <button type="button" class="btn danger" id="confirm-yes">삭제</button>
+  </div>
+</dialog>
+<script>
+(() => {
+"use strict";
+
+/* ================================================================== */
+/* Helpers                                                             */
+/* ================================================================== */
+const $ = (selector, root = document) => root.querySelector(selector);
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+let idCounter = 0;
+const newId = () => `${Date.now().toString(36)}-${(idCounter += 1)}`;
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/** Creates an HTML element; text is always set as text, never as markup. */
+function h(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key === "class") node.className = value;
+    else if (key === "text") node.textContent = value;
+    else if (key === "on") for (const [type, fn] of Object.entries(value)) node.addEventListener(type, fn);
+    else if (key === "style") Object.assign(node.style, value);
+    else node.setAttribute(key, value === true ? "" : String(value));
+  }
+  for (const c of children) if (c !== null && c !== undefined && c !== false) node.append(c);
+  return node;
+}
+function s(tag, attrs = {}, textContent) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [key, value] of Object.entries(attrs)) if (value !== null && value !== undefined) node.setAttribute(key, String(value));
+  if (textContent !== undefined) node.textContent = textContent;
+  return node;
+}
+function toast(message, error = false) {
+  const node = h("div", { class: error ? "toast error" : "toast", role: error ? "alert" : "status", text: message });
+  $("#toasts").append(node);
+  window.setTimeout(() => node.remove(), error ? 7000 : 4000);
+}
+const errorText = (error, fallback) => (error instanceof Error && error.message ? error.message : fallback);
+
+function confirmDialog(title, description, yesLabel) {
+  const dialog = $("#confirm");
+  if (typeof dialog.showModal !== "function") return Promise.resolve(window.confirm(`${title}\n${description}`));
+  $("#confirm-title").textContent = title;
+  $("#confirm-desc").textContent = description;
+  $("#confirm-yes").textContent = yesLabel;
+  return new Promise((resolve) => {
+    const done = (value) => {
+      $("#confirm-yes").removeEventListener("click", yes);
+      $("#confirm-no").removeEventListener("click", no);
+      dialog.removeEventListener("cancel", no);
+      if (dialog.open) dialog.close();
+      resolve(value);
+    };
+    const yes = () => done(true);
+    const no = () => done(false);
+    $("#confirm-yes").addEventListener("click", yes);
+    $("#confirm-no").addEventListener("click", no);
+    dialog.addEventListener("cancel", no);
+    dialog.showModal();
+    $("#confirm-no").focus();
+  });
+}
+
+/* ================================================================== */
+/* MusicXML                                                            */
+/* ================================================================== */
+const STEP_INDEX = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+const MAX_MEASURES = 2000;
+const child = (el, name) => Array.from(el.children).find((c) => c.nodeName === name) || null;
+const textOf = (el, name) => (el ? ((child(el, name) || {}).textContent || "").trim() : "");
+const numOf = (el, name) => {
+  const raw = textOf(el, name);
+  const value = Number(raw);
+  return raw !== "" && Number.isFinite(value) ? value : null;
+};
+function typeFromDuration(q) {
+  if (q >= 4) return { type: "whole", dots: 0 };
+  if (q >= 3) return { type: "half", dots: 1 };
+  if (q >= 2) return { type: "half", dots: 0 };
+  if (q >= 1.5) return { type: "quarter", dots: 1 };
+  if (q >= 1) return { type: "quarter", dots: 0 };
+  if (q >= 0.75) return { type: "eighth", dots: 1 };
+  if (q >= 0.5) return { type: "eighth", dots: 0 };
+  return { type: "16th", dots: 0 };
+}
+
+/** Parses an uncompressed score-partwise MusicXML document (first part only). */
+function parseMusicXml(source, fallbackTitle) {
+  const doc = new DOMParser().parseFromString(source, "application/xml");
+  if (doc.getElementsByTagName("parsererror").length > 0) throw new Error("XML 형식이 올바르지 않아 읽을 수 없습니다.");
+  const root = doc.documentElement;
+  if (root.nodeName !== "score-partwise") throw new Error("score-partwise 형식의 MusicXML만 읽을 수 있습니다.");
+  const parts = Array.from(root.children).filter((c) => c.nodeName === "part");
+  if (parts.length === 0) throw new Error("악보에 파트가 없습니다.");
+
+  const clefs = [{ sign: "G", line: 2 }];
+  let divisions = 1, beats = 4, beatType = 4, fifths = null, staves = 1, tempo = null;
+  const measures = [];
+  for (const measureEl of Array.from(parts[0].children)) {
+    if (measureEl.nodeName !== "measure") continue;
+    if (measures.length >= MAX_MEASURES) break;
+    let cursor = 0, lastOnset = 0, filled = 0, showTime = measures.length === 0;
+    const notes = [];
+    for (const el of Array.from(measureEl.children)) {
+      if (el.nodeName === "attributes") {
+        const d = numOf(el, "divisions");
+        if (d && d > 0) divisions = d;
+        const time = child(el, "time");
+        const b = numOf(time, "beats"), bt = numOf(time, "beat-type");
+        if (b && bt && (b !== beats || bt !== beatType)) {
+          beats = clamp(Math.round(b), 1, 32);
+          beatType = clamp(Math.round(bt), 1, 64);
+          showTime = true;
+        }
+        const f = numOf(child(el, "key"), "fifths");
+        if (f !== null && fifths === null) fifths = clamp(Math.round(f), -7, 7);
+        const st = numOf(el, "staves");
+        if (st) staves = clamp(Math.round(st), 1, 2);
+        if (measures.length === 0) {
+          for (const clefEl of Array.from(el.children)) {
+            if (clefEl.nodeName !== "clef") continue;
+            const index = Number(clefEl.getAttribute("number") || "1") - 1;
+            const sign = textOf(clefEl, "sign") || "G";
+            const fallbackLine = sign === "F" ? 4 : sign === "C" ? 3 : 2;
+            if (index >= 0 && index < 2) clefs[index] = { sign, line: numOf(clefEl, "line") || fallbackLine };
+          }
+        }
+      } else if (el.nodeName === "direction" || el.nodeName === "sound") {
+        const sound = el.nodeName === "sound" ? el : child(el, "sound");
+        const t = Number(sound && sound.getAttribute("tempo"));
+        if (tempo === null && Number.isFinite(t) && t > 0) tempo = t;
+      } else if (el.nodeName === "backup") {
+        cursor = Math.max(0, cursor - (numOf(el, "duration") || 0) / divisions);
+      } else if (el.nodeName === "forward") {
+        cursor += (numOf(el, "duration") || 0) / divisions;
+        filled = Math.max(filled, cursor);
+      } else if (el.nodeName === "note") {
+        if (child(el, "grace")) continue;
+        const dur = (numOf(el, "duration") || 0) / divisions;
+        const isChord = child(el, "chord") !== null;
+        const restEl = child(el, "rest");
+        const pitch = child(el, "pitch");
+        const guessed = typeFromDuration(dur);
+        notes.push({
+          onset: isChord ? lastOnset : cursor,
+          dur,
+          staff: clamp((numOf(el, "staff") || 1) - 1, 0, 1),
+          rest: restEl !== null,
+          wholeRest: Boolean(restEl && restEl.getAttribute("measure") === "yes"),
+          step: STEP_INDEX[textOf(pitch, "step")] || 0,
+          octave: numOf(pitch, "octave") === null ? 4 : numOf(pitch, "octave"),
+          accidental: textOf(el, "accidental"),
+          type: textOf(el, "type") || guessed.type,
+          dots: Array.from(el.children).filter((c) => c.nodeName === "dot").length,
+        });
+        if (!isChord) {
+          lastOnset = cursor;
+          cursor += dur;
+          filled = Math.max(filled, cursor);
+        }
+      }
+    }
+    const length = (beats * 4) / beatType;
+    const playedBeats = Math.round((filled * beatType) / 4);
+    const pickup = measureEl.getAttribute("implicit") === "yes" && playedBeats >= 1;
+    measures.push({
+      number: measureEl.getAttribute("number") || String(measures.length + 1),
+      length: Math.max(length, filled),
+      beats, beatType,
+      beatCount: pickup ? Math.min(playedBeats, beats) : beats,
+      showTime, notes,
+    });
+  }
+  if (measures.length === 0) throw new Error("악보에 마디가 없습니다.");
+  if (staves === 2 && !clefs[1]) clefs[1] = { sign: "F", line: 4 };
+  const title = textOf(child(root, "work"), "work-title") || textOf(root, "movement-title") || fallbackTitle;
+  return { title, staves, clefs, fifths: fifths === null ? 0 : fifths, partCount: parts.length, tempo, measures, fromMidi: false };
+}
+
+/* ================================================================== */
+/* MXL (zip container)                                                 */
+/* ================================================================== */
+const MAX_UNZIPPED = 30 * 1024 * 1024;
+
+function zipEntries(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i -= 1) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("MXL 파일(압축 형식)이 올바르지 않습니다.");
+  const count = view.getUint16(eocd + 10, true);
+  let p = view.getUint32(eocd + 16, true);
+  const entries = new Map();
+  const decoder = new TextDecoder();
+  for (let i = 0; i < count && p + 46 <= bytes.length; i += 1) {
+    if (view.getUint32(p, true) !== 0x02014b50) break;
+    const method = view.getUint16(p + 10, true);
+    const compressedSize = view.getUint32(p + 20, true);
+    const nameLength = view.getUint16(p + 28, true);
+    const extraLength = view.getUint16(p + 30, true);
+    const commentLength = view.getUint16(p + 32, true);
+    const offset = view.getUint32(p + 42, true);
+    const name = decoder.decode(bytes.subarray(p + 46, p + 46 + nameLength));
+    p += 46 + nameLength + extraLength + commentLength;
+    if (name.endsWith("/") || offset + 30 > bytes.length) continue;
+    const start = offset + 30 + view.getUint16(offset + 26, true) + view.getUint16(offset + 28, true);
+    entries.set(name, { method, data: bytes.subarray(start, start + compressedSize) });
+  }
+  return entries;
+}
+
+async function inflateEntry(entry) {
+  if (entry.method === 0) return entry.data;
+  if (entry.method !== 8) throw new Error("이 MXL 파일의 압축 방식은 지원하지 않습니다.");
+  if (typeof DecompressionStream === "undefined") {
+    throw new Error("이 브라우저는 MXL 압축 해제를 지원하지 않습니다. 최신 Chrome·Edge·Safari·Firefox에서 열거나, 악보 프로그램에서 .musicxml로 내보내 주세요.");
+  }
+  const reader = new Blob([entry.data]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader();
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > MAX_UNZIPPED) {
+      await reader.cancel();
+      throw new Error("MXL 파일의 압축을 풀면 너무 큽니다 (30MB 초과).");
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const chunk of chunks) { out.set(chunk, at); at += chunk.length; }
+  return out;
+}
+
+function decodeXmlBytes(bytes) {
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes);
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+/** Returns the MusicXML text held in a compressed .mxl container. */
+async function readMxl(bytes) {
+  const entries = zipEntries(bytes);
+  let rootPath = "";
+  const container = entries.get("META-INF/container.xml");
+  if (container) {
+    const doc = new DOMParser().parseFromString(decodeXmlBytes(await inflateEntry(container)), "application/xml");
+    const rootFile = doc.getElementsByTagName("rootfile")[0];
+    rootPath = (rootFile && rootFile.getAttribute("full-path")) || "";
+  }
+  if (!entries.has(rootPath)) {
+    rootPath = Array.from(entries.keys()).find((n) => !n.startsWith("META-INF/") && /\.(musicxml|xml)$/i.test(n)) || "";
+  }
+  if (!rootPath) throw new Error("MXL 파일 안에서 악보(MusicXML)를 찾지 못했습니다.");
+  return decodeXmlBytes(await inflateEntry(entries.get(rootPath)));
+}
+
+/* ================================================================== */
+/* MIDI                                                                */
+/* ================================================================== */
+const SHARP_SPELL = [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0]];
+const FLAT_SPELL = [[0, 0], [1, -1], [1, 0], [2, -1], [2, 0], [3, 0], [4, -1], [4, 0], [5, -1], [5, 0], [6, -1], [6, 0]];
+const MAX_MIDI_NOTES = 40000;
+
+/** Reads a Standard MIDI File and lays its notes out as a simplified score. */
+function parseMidi(bytes, title) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const tag = (at) => String.fromCharCode(bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]);
+  if (bytes.length < 14 || tag(0) !== "MThd") throw new Error("MIDI 파일이 아닙니다.");
+  const headerLength = view.getUint32(4);
+  const format = view.getUint16(8);
+  const trackCount = view.getUint16(10);
+  const division = view.getUint16(12);
+  if (format > 1) throw new Error("형식 2 MIDI 파일은 읽을 수 없습니다.");
+  if (division & 0x8000 || division === 0) throw new Error("SMPTE 시간 형식의 MIDI 파일은 읽을 수 없습니다.");
+
+  const raw = [];
+  let tempo = null, timeSig = null, keySig = null;
+  let p = 8 + headerLength;
+  for (let t = 0; t < trackCount && p + 8 <= bytes.length; t += 1) {
+    const id = tag(p);
+    const end = Math.min(p + 8 + view.getUint32(p + 4), bytes.length);
+    p += 8;
+    if (id !== "MTrk") { p = end; continue; }
+    let tick = 0, running = 0;
+    const open = new Map();
+    const vlq = () => {
+      let value = 0;
+      for (let i = 0; i < 4 && p < end; i += 1) {
+        const b = bytes[p++];
+        value = value * 128 + (b & 0x7f);
+        if (!(b & 0x80)) break;
+      }
+      return value;
+    };
+    while (p < end) {
+      tick += vlq();
+      if (p >= end) break;
+      let status = bytes[p];
+      if (status & 0x80) p += 1;
+      else if (running) status = running;
+      else { p += 1; continue; }
+      if (status === 0xff) {
+        const type = bytes[p++];
+        const length = vlq();
+        if (type === 0x51 && length >= 3 && tempo === null) {
+          const micros = (bytes[p] << 16) | (bytes[p + 1] << 8) | bytes[p + 2];
+          if (micros > 0) tempo = 60000000 / micros;
+        } else if (type === 0x58 && length >= 2 && !timeSig) {
+          timeSig = { beats: bytes[p], beatType: 2 ** bytes[p + 1] };
+        } else if (type === 0x59 && length >= 1 && keySig === null) {
+          keySig = (bytes[p] << 24) >> 24;
+        }
+        p += length;
+      } else if (status === 0xf0 || status === 0xf7) {
+        p += vlq();
+      } else {
+        running = status;
+        const kind = status & 0xf0, channel = status & 0x0f;
+        const d1 = bytes[p++];
+        const d2 = kind === 0xc0 || kind === 0xd0 ? 0 : bytes[p++];
+        const key = channel * 128 + d1;
+        if (kind === 0x90 && d2 > 0) {
+          if (!open.has(key)) open.set(key, tick);
+        } else if (kind === 0x80 || kind === 0x90) {
+          const startTick = open.get(key);
+          if (startTick !== undefined) {
+            open.delete(key);
+            if (channel !== 9 && raw.length < MAX_MIDI_NOTES) raw.push({ tick: startTick, dur: tick - startTick, pitch: d1 });
+          }
+        }
+      }
+    }
+    p = end;
+  }
+  if (raw.length === 0) throw new Error("MIDI 파일에 음표가 없습니다.");
+
+  const beats = clamp((timeSig && timeSig.beats) || 4, 1, 32);
+  const beatType = timeSig && [1, 2, 4, 8, 16, 32].includes(timeSig.beatType) ? timeSig.beatType : 4;
+  const perMeasure = Math.max(1, Math.round((beats * 16) / beatType)); // in 16th notes
+  const unit = division / 4;
+  const fifths = clamp(keySig === null ? 0 : keySig, -7, 7);
+  const keyAlter = [0, 0, 0, 0, 0, 0, 0];
+  (fifths >= 0 ? [3, 0, 4, 1, 5, 2, 6] : [6, 2, 5, 1, 4, 0, 3]).slice(0, Math.abs(fifths)).forEach((step) => { keyAlter[step] = fifths >= 0 ? 1 : -1; });
+  const hasLow = raw.some((n) => n.pitch < 60), hasHigh = raw.some((n) => n.pitch >= 60);
+  const staves = hasLow && hasHigh ? 2 : 1;
+  const clefs = staves === 2 ? [{ sign: "G", line: 2 }, { sign: "F", line: 4 }] : [hasHigh ? { sign: "G", line: 2 } : { sign: "F", line: 4 }];
+  const spell = fifths < 0 ? FLAT_SPELL : SHARP_SPELL;
+  const buckets = [];
+  for (const note of raw) {
+    const onset = Math.round(note.tick / unit);
+    const index = Math.floor(onset / perMeasure);
+    if (index >= MAX_MEASURES) continue;
+    const position = onset - index * perMeasure;
+    const length = Math.min(Math.max(1, Math.round(note.dur / unit)), perMeasure - position);
+    const [step, alter] = spell[note.pitch % 12];
+    const shape = typeFromDuration(length / 4);
+    (buckets[index] = buckets[index] || []).push({
+      onset: position / 4, dur: length / 4,
+      staff: staves === 2 && note.pitch < 60 ? 1 : 0,
+      rest: false, wholeRest: false, step,
+      octave: Math.floor(note.pitch / 12) - 1,
+      accidental: alter === keyAlter[step] ? "" : alter === 1 ? "sharp" : alter === -1 ? "flat" : "natural",
+      type: shape.type, dots: shape.dots,
+    });
+  }
+  const measures = [];
+  for (let i = 0; i < buckets.length; i += 1) {
+    measures.push({
+      number: String(i + 1), length: perMeasure / 4, beats, beatType, beatCount: beats, showTime: i === 0,
+      notes: (buckets[i] || []).sort((a, b) => a.onset - b.onset),
+    });
+  }
+  if (measures.length === 0) throw new Error("MIDI 파일에 음표가 없습니다.");
+  return { title, staves, clefs, fifths, partCount: 1, tempo, measures, fromMidi: true };
+}
+
+/* ================================================================== */
+/* Staff geometry (score units)                                        */
+/* ================================================================== */
+const GAP = 10, PAD_X = 20, LEFT = 100, MEASURE_W = 216, PER_SYSTEM = 4, STAFF_STEP = 92, SYS_TOP = 50, SYS_BOTTOM = 46;
+const SYSTEM_LEFT = PAD_X, CONTENT_LEFT = PAD_X + LEFT;
+function layoutOf(parsed) {
+  const systems = Math.ceil(parsed.measures.length / PER_SYSTEM);
+  const systemHeight = SYS_TOP + 4 * GAP + (parsed.staves - 1) * STAFF_STEP + SYS_BOTTOM;
+  return { width: PAD_X * 2 + LEFT + PER_SYSTEM * MEASURE_W, height: systems * systemHeight + 16, systemHeight, systems };
+}
+const systemOf = (measure) => Math.floor(measure / PER_SYSTEM);
+const staffTop = (layout, system, staff) => system * layout.systemHeight + SYS_TOP + staff * STAFF_STEP;
+function measureBox(layout, parsed, measure) {
+  const system = systemOf(measure);
+  const top = staffTop(layout, system, 0);
+  const bottom = staffTop(layout, system, parsed.staves - 1) + 4 * GAP;
+  return { x: CONTENT_LEFT + (measure % PER_SYSTEM) * MEASURE_W, y: top - 30, w: MEASURE_W, h: bottom - top + 60 };
+}
+/** Staff position of a pitch: 0 = bottom line, 8 = top line. */
+function staffPosition(clef, step, octave) {
+  const reference = clef.sign === "F" ? 3 * 7 + 3 : clef.sign === "C" ? 4 * 7 : 4 * 7 + 4;
+  return octave * 7 + step - (reference - (clef.line - 1) * 2);
+}
+function keySignaturePositions(clef, fifths) {
+  const shift = clef.sign === "F" ? -2 : clef.sign === "C" ? -1 : 0;
+  return (fifths >= 0 ? [8, 5, 9, 6, 3, 7, 4] : [4, 7, 3, 6, 2, 5, 1]).slice(0, Math.abs(fifths)).map((pos) => pos + shift);
+}
+
+/* ================================================================== */
+/* Staff drawing                                                       */
+/* ================================================================== */
+const INK = "#111827";
+const ACCIDENTALS = { sharp: "♯", flat: "♭", natural: "♮", "double-sharp": "x", "flat-flat": "♭♭" };
+const FLAGS = { eighth: 1, "16th": 2, "32nd": 3, "64th": 4 };
+const SERIF = "ui-serif, Georgia, 'Times New Roman', serif";
+
+function drawRest(group, note, x, top) {
+  if (note.wholeRest || note.type === "whole") { group.append(s("rect", { x: x - 7, y: top + GAP, width: 14, height: 5, fill: INK })); return; }
+  if (note.type === "half") { group.append(s("rect", { x: x - 7, y: top + 2 * GAP - 5, width: 14, height: 5, fill: INK })); return; }
+  if (note.type === "quarter") {
+    group.append(s("path", { d: `M ${x - 3} ${top + 7} l 6 8 l -6 6 l 6 8 q -8 -3 -5 6`, fill: "none", stroke: INK, "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+    return;
+  }
+  group.append(s("line", { x1: x + 4, y1: top + 12, x2: x - 2, y2: top + 32, stroke: INK, "stroke-width": 1.6, "stroke-linecap": "round" }));
+  for (let k = 0; k < Math.min(FLAGS[note.type] || 1, 3); k += 1) group.append(s("circle", { cx: x - 3 - k * 2.4, cy: top + 14 + k * 8, r: 2.3, fill: INK }));
+}
+function drawNote(group, note, x, top, pos) {
+  const y = top + 4 * GAP - (pos * GAP) / 2;
+  const hollow = note.type === "whole" || note.type === "half";
+  const up = pos < 4;
+  const stemX = up ? x + 5.2 : x - 5.2;
+  const stemEnd = up ? y - 30 : y + 30;
+  const ledger = (p) => group.append(s("line", { x1: x - 10, x2: x + 10, y1: top + 4 * GAP - (p * GAP) / 2, y2: top + 4 * GAP - (p * GAP) / 2, stroke: INK, "stroke-width": 1 }));
+  for (let p = -2; p >= pos; p -= 2) ledger(p);
+  for (let p = 10; p <= pos; p += 2) ledger(p);
+  if (ACCIDENTALS[note.accidental]) group.append(s("text", { x: x - 18, y: y + 5, "font-size": 15, fill: INK }, ACCIDENTALS[note.accidental]));
+  group.append(s("ellipse", { cx: x, cy: y, rx: 5.8, ry: 4.2, transform: `rotate(-20 ${x} ${y})`, fill: hollow ? "#ffffff" : INK, stroke: INK, "stroke-width": hollow ? 1.6 : 1 }));
+  if (note.type !== "whole") group.append(s("line", { x1: stemX, x2: stemX, y1: y, y2: stemEnd, stroke: INK, "stroke-width": 1.3 }));
+  for (let k = 0; k < (FLAGS[note.type] || 0); k += 1) {
+    group.append(s("line", { x1: stemX, x2: stemX + 8, y1: stemEnd + (up ? k * 6 : -k * 6), y2: stemEnd + (up ? k * 6 + 9 : -k * 6 - 9), stroke: INK, "stroke-width": 2, "stroke-linecap": "round" }));
+  }
+  for (let k = 0; k < note.dots; k += 1) group.append(s("circle", { cx: x + 11 + k * 5, cy: pos % 2 === 0 ? y - GAP / 2 : y, r: 1.6, fill: INK }));
+}
+
+/** Builds the notation SVG; shading and markers are filled in by drawShades(). */
+function buildStaffSvg(parsed, name) {
+  const layout = layoutOf(parsed);
+  const svg = s("svg", { viewBox: `0 0 ${layout.width} ${layout.height}`, role: "img", "aria-label": `${name}, ${parsed.measures.length}마디 악보` });
+  svg.append(s("rect", { width: layout.width, height: layout.height, fill: "#ffffff" }));
+  const shades = s("g", { "data-layer": "shades" });
+  const ink = s("g");
+  const marks = s("g", { "data-layer": "marks" });
+  svg.append(shades, ink, marks);
+  const clefOf = (staff) => parsed.clefs[staff] || { sign: "G", line: 2 };
+  for (let system = 0; system < layout.systems; system += 1) {
+    const count = Math.min(PER_SYSTEM, parsed.measures.length - system * PER_SYSTEM);
+    const right = CONTENT_LEFT + count * MEASURE_W;
+    const top = staffTop(layout, system, 0);
+    const bottom = staffTop(layout, system, parsed.staves - 1) + 4 * GAP;
+    ink.append(s("line", { x1: SYSTEM_LEFT, x2: SYSTEM_LEFT, y1: top, y2: bottom, stroke: INK, "stroke-width": 1.4 }));
+    for (let staff = 0; staff < parsed.staves; staff += 1) {
+      const y0 = staffTop(layout, system, staff);
+      const clef = clefOf(staff);
+      for (let line = 0; line < 5; line += 1) ink.append(s("line", { x1: SYSTEM_LEFT, x2: right, y1: y0 + line * GAP, y2: y0 + line * GAP, stroke: "#4b5563", "stroke-width": 0.9 }));
+      ink.append(s("text", { x: SYSTEM_LEFT + 6, y: y0 + (5 - clef.line) * GAP + 10, "font-size": 30, "font-style": "italic", "font-weight": 700, "font-family": SERIF, fill: INK }, clef.sign === "percussion" ? "‖" : clef.sign));
+      keySignaturePositions(clef, parsed.fifths).forEach((pos, k) => {
+        ink.append(s("text", { x: SYSTEM_LEFT + 32 + k * 7, y: y0 + 4 * GAP - (pos * GAP) / 2 + 5, "font-size": 15, fill: INK }, parsed.fifths > 0 ? "♯" : "♭"));
+      });
+    }
+  }
+  parsed.measures.forEach((measure, i) => {
+    const box = measureBox(layout, parsed, i);
+    const system = systemOf(i);
+    const first = i % PER_SYSTEM === 0;
+    const top = staffTop(layout, system, 0);
+    const bottom = staffTop(layout, system, parsed.staves - 1) + 4 * GAP;
+    const padLeft = measure.showTime && !first ? 34 : 16;
+    ink.append(s("line", { x1: box.x + box.w, x2: box.x + box.w, y1: top, y2: bottom, stroke: INK, "stroke-width": 1.2 }));
+    ink.append(s("text", { x: box.x + 3, y: top - 6, "font-size": 10, fill: "#4b5563" }, measure.number));
+    if (measure.showTime) {
+      for (let staff = 0; staff < parsed.staves; staff += 1) {
+        const y0 = staffTop(layout, system, staff);
+        const tx = first ? SYSTEM_LEFT + 36 + Math.abs(parsed.fifths) * 7 : box.x + 6;
+        const attrs = { "font-size": 21, "font-weight": 700, "font-family": SERIF, fill: INK };
+        ink.append(s("text", { x: tx, y: y0 + 2 * GAP - 2, ...attrs }, String(measure.beats)));
+        ink.append(s("text", { x: tx, y: y0 + 4 * GAP - 2, ...attrs }, String(measure.beatType)));
+      }
+    }
+    for (const note of measure.notes) {
+      const y0 = staffTop(layout, system, note.staff);
+      const ratio = clamp(note.onset / measure.length, 0, 0.97);
+      const x = note.wholeRest ? box.x + box.w / 2 : box.x + padLeft + ratio * (box.w - padLeft - 12);
+      if (note.rest) drawRest(ink, note, x, y0);
+      else drawNote(ink, note, x, y0, staffPosition(clefOf(note.staff), note.step, note.octave));
+    }
+  });
+  return { svg, layout };
+}
+
+/* ================================================================== */
+/* Built-in score                                                      */
+/* ================================================================== */
+function buildStarterXml() {
+  const right = ["C4 C4 G4 G4", "A4 A4 G4-", "F4 F4 E4 E4", "D4 D4 C4-", "G4 G4 F4 F4", "E4 E4 D4-", "G4 G4 F4 F4", "E4 E4 D4-", "C4 C4 G4 G4", "A4 A4 G4-", "F4 F4 E4 E4", "D4 D4 C4-"];
+  const left = ["C3 E3", "F3 E3", "D3 C3", "G2 C3", "E3 D3", "C3 G2", "E3 D3", "C3 G2", "C3 E3", "F3 E3", "D3 C3", "G2 C3"];
+  const note = (token, staff, half) => {
+    const long = half || token.endsWith("-");
+    return `<note><pitch><step>${token[0]}</step><octave>${token[1]}</octave></pitch><duration>${long ? 2 : 1}</duration><voice>${staff}</voice><type>${long ? "half" : "quarter"}</type><staff>${staff}</staff></note>`;
+  };
+  const body = right.map((tokens, i) => {
+    const attributes = i === 0
+      ? '<attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes><direction><sound tempo="80"/></direction>'
+      : "";
+    const upper = tokens.split(" ").map((t) => note(t, 1, false)).join("");
+    const lower = left[i].split(" ").map((t) => note(t, 2, true)).join("");
+    return `<measure number="${i + 1}">${attributes}${upper}<backup><duration>4</duration></backup>${lower}</measure>`;
+  }).join("");
+  return `<score-partwise version="3.1"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">${body}</part></score-partwise>`;
+}
+const STARTER = { id: "starter", name: "반짝반짝 작은 별", kind: "xml", builtIn: true, parsed: parseMusicXml(buildStarterXml(), "반짝반짝 작은 별") };
+
+/* ================================================================== */
+/* File intake                                                         */
+/* ================================================================== */
+const LIMITS = { image: 15, xml: 5, mxl: 10, midi: 5, pdf: 50 };
+const overLimit = (file, megabytes) => file.size > megabytes * 1024 * 1024;
+const PDFJS_VERSION = "3.11.174";
+const PDFJS_SOURCES = [
+  `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/`,
+  `https://unpkg.com/pdfjs-dist@${PDFJS_VERSION}/build/`,
+];
+let pdfjsPromise = null;
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const tag = document.createElement("script");
+    tag.src = src;
+    tag.crossOrigin = "anonymous";
+    tag.addEventListener("load", () => resolve());
+    tag.addEventListener("error", () => { tag.remove(); reject(new Error("load failed")); });
+    document.head.append(tag);
+  });
+}
+/** Loads PDF.js on first use, trying the second CDN when the first fails. */
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!pdfjsPromise) {
+    pdfjsPromise = (async () => {
+      for (const base of PDFJS_SOURCES) {
+        try {
+          await loadScript(`${base}pdf.min.js`);
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = `${base}pdf.worker.min.js`;
+            return window.pdfjsLib;
+          }
+        } catch (error) { /* try the next source */ }
+      }
+      throw new Error("PDF 표시 라이브러리(PDF.js)를 불러오지 못했습니다. 인터넷 연결이나 광고·스크립트 차단 설정을 확인한 뒤 다시 올려 주세요. 계속 실패하면 PDF 페이지를 PNG/JPG로 저장해 올릴 수 있습니다.");
+    })();
+    pdfjsPromise.catch(() => { pdfjsPromise = null; });
+  }
+  return pdfjsPromise;
+}
+
+const readAsDataUrl = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result));
+  reader.onerror = () => reject(new Error("파일을 읽지 못했습니다."));
+  reader.readAsDataURL(file);
+});
+const decodeImage = (dataUrl) => new Promise((resolve, reject) => {
+  const image = new Image();
+  image.onload = () => resolve(image);
+  image.onerror = () => reject(new Error("이미지를 열 수 없습니다."));
+  image.src = dataUrl;
+});
+
+/** Validates an uploaded file by extension, size and content, then loads it as a score. */
+async function loadScoreFile(file) {
+  const extension = (file.name.split(".").pop() || "").toLowerCase();
+  const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  const startsWith = (...sig) => sig.every((b, i) => head[i] === b);
+  const base = { id: newId(), name: file.name, builtIn: false };
+
+  if (["png", "jpg", "jpeg"].includes(extension)) {
+    if (overLimit(file, LIMITS.image)) throw new Error(`이미지는 ${LIMITS.image}MB 이하만 올릴 수 있습니다.`);
+    if (!startsWith(0x89, 0x50, 0x4e, 0x47) && !startsWith(0xff, 0xd8, 0xff)) throw new Error("PNG 또는 JPG 이미지가 아닙니다.");
+    const img = await decodeImage(await readAsDataUrl(file));
+    if (!img.naturalWidth || !img.naturalHeight) throw new Error("이미지를 열 수 없습니다.");
+    img.alt = `${file.name} 악보 이미지`;
+    img.draggable = false;
+    return { ...base, kind: "pages", source: "image", pages: 1, page: 0, img, aspect: img.naturalHeight / img.naturalWidth };
+  }
+  if (extension === "pdf") {
+    if (overLimit(file, LIMITS.pdf)) throw new Error(`PDF는 ${LIMITS.pdf}MB 이하만 올릴 수 있습니다.`);
+    if (!startsWith(0x25, 0x50, 0x44, 0x46)) throw new Error("PDF 파일이 아닙니다.");
+    const pdfjs = await loadPdfJs();
+    let pdf;
+    try {
+      pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+    } catch (error) {
+      throw new Error(error && error.name === "PasswordException" ? "암호가 걸린 PDF는 열 수 없습니다." : "이 파일을 PDF로 열 수 없습니다.");
+    }
+    const first = (await pdf.getPage(1)).getViewport({ scale: 1 });
+    return { ...base, kind: "pages", source: "pdf", pages: pdf.numPages, page: 0, pdf, aspect: first.height / first.width };
+  }
+  if (["musicxml", "xml"].includes(extension)) {
+    if (overLimit(file, LIMITS.xml)) throw new Error(`MusicXML은 ${LIMITS.xml}MB 이하만 올릴 수 있습니다.`);
+    return { ...base, kind: "xml", parsed: parseMusicXml(decodeXmlBytes(new Uint8Array(await file.arrayBuffer())), file.name) };
+  }
+  if (extension === "mxl") {
+    if (overLimit(file, LIMITS.mxl)) throw new Error(`MXL은 ${LIMITS.mxl}MB 이하만 올릴 수 있습니다.`);
+    if (!startsWith(0x50, 0x4b)) throw new Error("MXL 파일(압축 형식)이 올바르지 않습니다.");
+    return { ...base, kind: "xml", parsed: parseMusicXml(await readMxl(new Uint8Array(await file.arrayBuffer())), file.name) };
+  }
+  if (["mid", "midi"].includes(extension)) {
+    if (overLimit(file, LIMITS.midi)) throw new Error(`MIDI는 ${LIMITS.midi}MB 이하만 올릴 수 있습니다.`);
+    return { ...base, kind: "xml", parsed: parseMidi(new Uint8Array(await file.arrayBuffer()), file.name) };
+  }
+  throw new Error("지원하지 않는 파일 형식입니다. PDF, PNG, JPG, MusicXML(.musicxml, .xml), MXL, MIDI(.mid, .midi)를 올릴 수 있습니다.");
+}
+
+/* ================================================================== */
+/* Saved records (this browser)                                        */
+/* ================================================================== */
+const STORAGE_KEY = "ai-smart-music-practice-studio:records";
+const THEME_KEY = "ai-smart-music-practice-studio:theme";
+const emptyStore = () => ({ version: 1, sections: [], log: [] });
+const EMPTY_SELECTION = { startMeasure: null, endMeasure: null, startRect: null, endRect: null, region: null };
+
+function reviveRect(value) {
+  if (!value || typeof value !== "object") return null;
+  if (!["x", "y", "w", "h"].every((k) => typeof value[k] === "number" && Number.isFinite(value[k]))) return null;
+  return { page: Number.isInteger(value.page) && value.page >= 0 ? value.page : 0, x: value.x, y: value.y, w: value.w, h: value.h };
+}
+function reviveSelection(value) {
+  const v = value && typeof value === "object" ? value : {};
+  const measure = (m) => (Number.isInteger(m) && m >= 0 ? m : null);
+  return { startMeasure: measure(v.startMeasure), endMeasure: measure(v.endMeasure), startRect: reviveRect(v.startRect), endRect: reviveRect(v.endRect), region: reviveRect(v.region) };
+}
+function reviveStore(raw) {
+  let parsed;
+  try { parsed = JSON.parse(raw); } catch (error) { return null; }
+  if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.sections) || !Array.isArray(parsed.log)) return null;
+  const str = (v, fallback = "") => (typeof v === "string" ? v : fallback);
+  const int = (v, fallback) => (typeof v === "number" && Number.isFinite(v) ? v : fallback);
+  const inst = (v) => (v === "violin" ? "violin" : "piano");
+  return {
+    version: 1,
+    sections: parsed.sections.filter((x) => x && typeof x === "object" && typeof x.id === "string").map((x) => ({
+      id: x.id, name: str(x.name, "이름 없는 구간"), scoreName: str(x.scoreName), scoreKind: x.scoreKind === "pages" ? "pages" : "xml",
+      selection: reviveSelection(x.selection), bpm: clamp(int(x.bpm, 80), 30, 240), targetBpm: clamp(int(x.targetBpm, 80), 30, 240),
+      reps: clamp(int(x.reps, 1), 1, 50), waitSec: clamp(int(x.waitSec, 0), 0, 60), instrument: inst(x.instrument), memo: str(x.memo), createdAt: str(x.createdAt),
+    })),
+    log: parsed.log.filter((x) => x && typeof x === "object" && typeof x.id === "string").map((x) => ({
+      id: x.id, scoreName: str(x.scoreName), date: str(x.date), durationSec: int(x.durationSec, 0), range: str(x.range),
+      bpmFrom: int(x.bpmFrom, 0), bpmTo: int(x.bpmTo, 0), repsDone: int(x.repsDone, 0), instrument: inst(x.instrument),
+    })),
+  };
+}
+function readStore() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw === null) return { data: emptyStore(), status: "ok" };
+    const data = reviveStore(raw);
+    return data ? { data, status: "ok" } : { data: emptyStore(), status: "invalid" };
+  } catch (error) {
+    return { data: emptyStore(), status: "unavailable" };
+  }
+}
+/** Applies a change to the freshly re-read saved value; unreadable saved data is never overwritten. */
+function writeStore(memory, change) {
+  const fresh = readStore();
+  if (fresh.status !== "ok") return { data: change(memory), saved: false };
+  const next = change(fresh.data);
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    return { data: next, saved: true };
+  } catch (error) {
+    return { data: next, saved: false };
+  }
+}
+
+/* ================================================================== */
+/* Metronome (Web Audio, beats scheduled on the audio clock)           */
+/* ================================================================== */
+class Metronome {
+  constructor() {
+    this.bpm = 80; this.beatsPerBar = 4; this.accent = true; this.volume = 0.7; this.onBeat = null;
+    this.ctx = null; this.timer = null; this.pending = new Set(); this.nextTime = 0; this.beat = 0;
+  }
+  get running() { return this.timer !== null; }
+  async context() {
+    if (!this.ctx) {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) throw new Error("이 브라우저에서는 소리를 재생할 수 없습니다.");
+      this.ctx = new Ctor();
+    }
+    if (this.ctx.state === "suspended") await this.ctx.resume();
+    return this.ctx;
+  }
+  click(ctx, time, frequency) {
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(Math.max(0.0001, this.volume), time);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.start(time);
+    oscillator.stop(time + 0.06);
+  }
+  async blip(frequency) {
+    const ctx = await this.context();
+    this.click(ctx, ctx.currentTime + 0.01, frequency);
+  }
+  async start() {
+    this.stop();
+    const ctx = await this.context();
+    this.beat = 0;
+    this.nextTime = ctx.currentTime + 0.08;
+    const schedule = () => {
+      while (this.nextTime < ctx.currentTime + 0.12) {
+        const beat = this.beat;
+        this.click(ctx, this.nextTime, this.accent && beat % this.beatsPerBar === 0 ? 1568 : 1046);
+        const id = window.setTimeout(() => {
+          this.pending.delete(id);
+          if (this.onBeat) this.onBeat(beat);
+        }, Math.max(0, (this.nextTime - ctx.currentTime) * 1000));
+        this.pending.add(id);
+        this.nextTime += 60 / clamp(this.bpm, 30, 240);
+        this.beat += 1;
+      }
+    };
+    this.timer = window.setInterval(schedule, 25);
+    schedule();
+  }
+  stop() {
+    if (this.timer !== null) window.clearInterval(this.timer);
+    this.timer = null;
+    this.pending.forEach((id) => window.clearTimeout(id));
+    this.pending.clear();
+  }
+}
+
+/* ================================================================== */
+/* App state                                                           */
+/* ================================================================== */
+const INSTRUMENT_LABEL = { piano: "피아노", violin: "바이올린" };
+const IDLE = { phase: "idle", rep: 0, count: 0, current: null, bpm: 0 };
+const metro = new Metronome();
+const state = {
+  scores: [STARTER], activeId: STARTER.id, selections: {}, tool: "start", zoom: 1,
+  editingId: null, bpm: 80, targetBpm: 80, reps: 3, waitSec: 2, instrument: "piano",
+  beatsPerBar: 4, store: readStore(), saveFailed: false, run: IDLE,
+};
+const session = { token: 0, rep: 1, measure: 0, beat: 0, first: true, from: 0, to: 0, startedAt: 0 };
+const sheetState = { layout: null, pdfToken: 0, pdfTask: null, pdfTimer: null, draft: null, origin: null };
+let statusSeq = 0;
+
+const view = $("#view");
+const sheet = $("#sheet");
+const score = () => state.scores.find((x) => x.id === state.activeId) || state.scores[0];
+const selection = () => state.selections[score().id] || EMPTY_SELECTION;
+const practicing = () => state.run.phase !== "idle" && state.run.phase !== "done";
+const hasStart = () => (score().kind === "xml" ? selection().startMeasure !== null : Boolean(selection().startRect || selection().region));
+const sheetWidth = () => Math.max(260, Math.round(Math.max(260, view.clientWidth - 34) * state.zoom));
+const formatDuration = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+const formatDate = (iso) => {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+};
+
+function commit(change, message) {
+  const result = writeStore(state.store.data, change);
+  state.store = { ...state.store, data: result.data };
+  state.saveFailed = !result.saved;
+  if (result.saved) {
+    statusSeq += 1;
+    $("#live").textContent = `${message} (${statusSeq})`;
+  }
+  renderRecords();
+  renderWarning();
+}
+
+/* ================================================================== */
+/* Rendering                                                           */
+/* ================================================================== */
+function renderWarning() {
+  const warn = $("#warn");
+  const status = state.store.status;
+  warn.hidden = status === "ok" && !state.saveFailed;
+  warn.textContent = status === "invalid"
+    ? "저장된 구간과 기록을 읽을 수 없습니다. 기존 데이터는 그대로 두었고, 새 변경은 이 페이지를 닫으면 사라집니다."
+    : status === "unavailable"
+      ? "이 브라우저에서는 저장소를 쓸 수 없어, 구간과 기록이 이 페이지를 닫으면 사라집니다."
+      : "방금 변경한 내용을 이 브라우저에 저장하지 못했습니다. 잃지 않으려면 이 페이지를 열어 두세요.";
+}
+
+function renderScores() {
+  const active = score();
+  $("#score-list").replaceChildren(...state.scores.map((item) => h("li", {},
+    h("button", { type: "button", class: "pick", "aria-current": item.id === active.id ? "true" : null, text: item.name, on: { click: () => selectScore(item.id) } }),
+    !item.builtIn && h("button", { type: "button", class: "btn small ghost", "aria-label": `${item.name} 닫기`, text: "✕", on: { click: () => removeScore(item.id) } }),
+  )));
+}
+
+function sectionSummary(section) {
+  const sel = section.selection;
+  const where = section.scoreKind === "xml" && sel.startMeasure !== null
+    ? `${sel.startMeasure + 1}${sel.endMeasure !== null ? `–${sel.endMeasure + 1}` : ""}번째 마디`
+    : "지정 영역";
+  return `${where} · ${section.bpm}${section.targetBpm !== section.bpm ? `→${section.targetBpm}` : ""} BPM · ${section.reps}회 · ${INSTRUMENT_LABEL[section.instrument]}`;
+}
+function renderRecords() {
+  const { sections, log } = state.store.data;
+  $("#sections-n").textContent = sections.length ? `(${sections.length})` : "";
+  $("#section-empty").hidden = sections.length > 0;
+  $("#section-list").replaceChildren(...sections.map((section) => h("li", { class: "card-item" },
+    h("button", { type: "button", class: "pick", on: { click: () => applySection(section, false) } },
+      h("b", { text: section.name }),
+      h("span", { class: "muted small-text", text: section.scoreName }),
+      h("span", { class: "small-text", text: sectionSummary(section) }),
+      section.memo && h("span", { class: "small-text", text: section.memo }),
+    ),
+    h("div", { class: "acts" },
+      h("button", { type: "button", class: "btn small ghost", "aria-label": `수정: ${section.name}`, text: "수정", on: { click: () => applySection(section, true) } }),
+      h("button", { type: "button", class: "btn small ghost", "aria-label": `삭제: ${section.name}`, text: "삭제", on: { click: () => deleteSection(section) } }),
+    ),
+  )));
+  $("#log-empty").hidden = log.length > 0;
+  $("#btn-clear-log").hidden = log.length === 0;
+  $("#log-list").replaceChildren(...log.slice(0, 8).map((entry) => h("li", {},
+    h("div", { class: "row" }, h("b", { text: entry.scoreName, style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }), h("span", { text: formatDate(entry.date), style: { flex: "none" } })),
+    h("div", { text: `${entry.range} · ${entry.bpmFrom}${entry.bpmTo !== entry.bpmFrom ? `→${entry.bpmTo}` : ""} BPM · ${entry.repsDone}회 · ${formatDuration(entry.durationSec)} · ${INSTRUMENT_LABEL[entry.instrument]}` }),
+  )));
+}
+
+function renderInfo() {
+  const sc = score();
+  $("#score-name").textContent = sc.name;
+  let facts;
+  if (sc.kind === "xml") {
+    const first = sc.parsed.measures[0];
+    facts = `${sc.parsed.measures.length}마디 · ${first.beats}/${first.beatType}`;
+    if (sc.parsed.partCount > 1) facts += ` · ${sc.parsed.partCount}개 파트 중 첫 파트만 표시`;
+    if (sc.parsed.fromMidi) facts += " · MIDI에서 생성한 악보 — 원래 악보의 레이아웃과 표기는 복원되지 않음";
+  } else if (sc.source === "pdf") {
+    facts = `PDF 악보 · ${sc.page + 1}/${sc.pages}쪽 · 마디를 인식하지 않아 영역을 직접 지정`;
+  } else {
+    facts = "이미지 악보 · 마디를 인식하지 않아 영역을 직접 지정";
+  }
+  $("#score-facts").textContent = facts;
+  const paged = sc.kind === "pages";
+  $("#legend-current").hidden = paged;
+  document.querySelectorAll("[data-tool]").forEach((button) => {
+    const tool = button.getAttribute("data-tool");
+    button.hidden = !paged && (tool === "pan" || tool === "region");
+    button.setAttribute("aria-pressed", String(tool === state.tool));
+  });
+  $("#pager").hidden = !(paged && sc.pages > 1);
+  if (paged) {
+    $("#page-label").textContent = `${sc.page + 1} / ${sc.pages}`;
+    $("#btn-prev-page").disabled = sc.page <= 0;
+    $("#btn-next-page").disabled = sc.page >= sc.pages - 1;
+  }
+  $("#fs-measures").hidden = paged;
+  $("#fs-box").hidden = !paged;
+  $("#metro-note").hidden = paged;
+  if (!paged) { $("#f-start").max = String(sc.parsed.measures.length); $("#f-end").max = String(sc.parsed.measures.length); }
+  $("#btn-zoom-reset").textContent = `${Math.round(state.zoom * 100)}%`;
+  $("#btn-zoom-out").disabled = state.zoom <= 0.5;
+  $("#btn-zoom-in").disabled = state.zoom >= 4;
+  const layer = $(".layer", sheet);
+  if (layer) layer.className = state.tool === "pan" ? "layer off" : "layer on";
+}
+
+function setFieldValue(id, value) {
+  const input = $(id);
+  if (document.activeElement !== input) input.value = value === null || value === undefined ? "" : String(value);
+}
+function renderForm() {
+  const sel = selection();
+  setFieldValue("#f-start", sel.startMeasure === null ? null : sel.startMeasure + 1);
+  setFieldValue("#f-end", sel.endMeasure === null ? null : sel.endMeasure + 1);
+  const box = sel.startRect;
+  setFieldValue("#f-bx", box ? Math.round(box.x * 100) : null);
+  setFieldValue("#f-by", box ? Math.round(box.y * 100) : null);
+  setFieldValue("#f-bw", box ? Math.round(box.w * 100) : null);
+  setFieldValue("#f-bh", box ? Math.round(box.h * 100) : null);
+  setFieldValue("#bpm", state.bpm);
+  $("#bpm-range").value = String(state.bpm);
+  setFieldValue("#reps", state.reps);
+  setFieldValue("#target-bpm", state.targetBpm);
+  setFieldValue("#wait", state.waitSec);
+  $("#instrument").value = state.instrument;
+  const { bpm, targetBpm, reps } = state;
+  $("#ramp").textContent = reps > 1 && targetBpm !== bpm
+    ? `회차별 BPM: ${Array.from({ length: Math.min(reps, 8) }, (_, i) => Math.round(bpm + ((targetBpm - bpm) * i) / (reps - 1))).join(" → ")}${reps > 8 ? " …" : ""}`
+    : `모든 회차 ${bpm} BPM`;
+  const named = $("#section-name").value.trim() !== "";
+  $("#section-hint").textContent = !hasStart() ? "악보에서 시작 위치를 지정하면 저장할 수 있습니다." : !named ? "이름을 입력하면 저장할 수 있습니다." : "";
+  $("#btn-save").disabled = !named || !hasStart();
+  $("#btn-save").textContent = state.editingId ? "수정 저장" : "구간 저장";
+  $("#form-title").textContent = state.editingId ? "구간 수정" : "반복 연습 구간";
+  $("#btn-cancel-edit").hidden = !state.editingId;
+}
+
+function renderDots(active) {
+  const count = Math.min(metro.running ? metro.beatsPerBar : state.beatsPerBar, 12);
+  const dots = $("#dots");
+  if (dots.children.length !== count) dots.replaceChildren(...Array.from({ length: count }, () => h("i")));
+  Array.from(dots.children).forEach((dot, i) => { dot.className = i === active ? (i === 0 ? "on strong" : "on") : ""; });
+  dots.setAttribute("aria-label", active >= 0 ? `${active + 1}번째 박` : "박자 표시 꺼짐");
+}
+
+function renderControls() {
+  const run = state.run;
+  const busy = practicing();
+  const sc = score();
+  $("#btn-start").hidden = busy;
+  $("#btn-pause").hidden = !busy || run.phase === "paused";
+  $("#btn-pause").disabled = run.phase !== "playing";
+  $("#btn-resume").hidden = run.phase !== "paused";
+  $("#btn-stop").hidden = !busy;
+  $("#btn-next-rep").hidden = !busy || sc.kind !== "pages";
+  $("#btn-next-rep").disabled = run.phase !== "playing";
+  $("#btn-next-rep").textContent = run.rep >= state.reps ? "반복 완료" : "다음 반복";
+  const stepper = sc.kind === "xml" && !busy;
+  const start = selection().startMeasure;
+  $("#btn-prev-measure").hidden = !stepper;
+  $("#btn-next-measure").hidden = !stepper;
+  if (stepper) {
+    $("#btn-prev-measure").disabled = (start === null ? 0 : start) <= 0;
+    $("#btn-next-measure").disabled = (start === null ? -1 : start) >= sc.parsed.measures.length - 1;
+  }
+  for (const id of ["#bpm", "#bpm-range", "#reps", "#target-bpm", "#wait", "#btn-metro"]) $(id).disabled = busy;
+  $("#btn-metro").setAttribute("aria-pressed", String(metro.running && !busy));
+
+  const text = $("#run-text");
+  let line = "";
+  if (run.phase === "countdown") line = `${run.count}초 뒤 시작`;
+  else if (run.phase === "rest") line = `다음 반복까지 ${run.count}초`;
+  else if (run.phase === "done") line = `${state.reps}회 반복 완료`;
+  else if (busy) {
+    line = `${run.rep}/${state.reps}회 · ${run.bpm} BPM`;
+    if (run.current !== null && sc.kind === "xml") line += ` · ${sc.parsed.measures[run.current].number}마디`;
+    if (run.phase === "paused") line += " · 일시정지";
+  }
+  text.replaceChildren(line);
+  if (sc.kind === "xml" && (run.phase === "playing" || run.phase === "paused")) {
+    text.append(h("small", { text: "박자에 맞춘 자동 진행이며 연주 소리는 듣지 않습니다" }));
+  }
+  const counting = run.phase === "countdown" || run.phase === "rest";
+  $("#count").hidden = !counting;
+  if (counting) $("#count span").textContent = String(run.count);
+}
+
+/* ---- sheet ---- */
+function shadeDiv(kind, rect, draft) {
+  const label = { start: "▶ 시작", end: "종료", region: "반복 구간" }[kind];
+  return h("div", { class: `shade ${kind}${draft ? "" : " fade"}`, "data-shade": kind, style: { left: `${rect.x * 100}%`, top: `${rect.y * 100}%`, width: `${rect.w * 100}%`, height: `${rect.h * 100}%` } },
+    h("i"), !draft && h("b", { text: label }));
+}
+
+/** Redraws only the shading and markers; the score itself is left untouched. */
+function drawShades() {
+  const sc = score();
+  const sel = selection();
+  if (sc.kind === "pages") {
+    const layer = $("[data-layer='shades']", sheet);
+    if (!layer) return;
+    const nodes = [];
+    for (const kind of ["region", "end", "start"]) {
+      const rect = kind === "region" ? sel.region : kind === "end" ? sel.endRect : sel.startRect;
+      if (rect && rect.page === sc.page) nodes.push(shadeDiv(kind, rect, false));
+    }
+    if (sheetState.draft && state.tool !== "pan") nodes.push(shadeDiv(state.tool, sheetState.draft, true));
+    layer.replaceChildren(...nodes);
+    return;
+  }
+  const layout = sheetState.layout;
+  const shades = $("[data-layer='shades']", sheet);
+  const marks = $("[data-layer='marks']", sheet);
+  if (!layout || !shades || !marks) return;
+  const total = sc.parsed.measures.length;
+  const start = sel.startMeasure !== null && sel.startMeasure < total ? sel.startMeasure : null;
+  const end = sel.endMeasure !== null && sel.endMeasure < total ? sel.endMeasure : null;
+  const current = state.run.current;
+  const inRange = (i) => start !== null && end !== null && i > start && i <= end;
+  const box = (i) => measureBox(layout, sc.parsed, i);
+  const fills = [];
+  for (let i = 0; i < total; i += 1) {
+    const kind = i === current ? "current" : i === start ? "start" : inRange(i) ? "range" : null;
+    if (!kind) continue;
+    const b = box(i);
+    const paint = kind === "current" ? { fill: "rgba(139,92,246,.30)", stroke: "#6d28d9", "stroke-width": 2.5 }
+      : kind === "start" ? { fill: "rgba(56,189,248,.30)", stroke: "#0284c7", "stroke-width": 2 }
+        : { fill: "rgba(253,224,71,.42)" };
+    fills.push(s("rect", { "data-shade": kind, class: "fade", x: b.x + 1, y: b.y, width: b.w - 2, height: b.h, rx: 6, ...paint }));
+  }
+  const upcoming = state.run.phase === "playing" && current !== null && current < session.to ? current + 1 : null;
+  if (upcoming !== null && upcoming < total) {
+    const b = box(upcoming);
+    fills.push(s("rect", { x: b.x + 1, y: b.y, width: b.w - 2, height: b.h, rx: 6, fill: "none", stroke: "#8b5cf6", "stroke-width": 1.5, "stroke-dasharray": "6 5" }));
+  }
+  shades.replaceChildren(...fills);
+  const labels = [];
+  if (start !== null) {
+    const b = box(start);
+    labels.push(s("polygon", { points: `${b.x + 6},${b.y + 4} ${b.x + 6},${b.y + 16} ${b.x + 16},${b.y + 10}`, fill: "#075985" }));
+    labels.push(s("text", { x: b.x + 20, y: b.y + 14, "font-size": 11, "font-weight": 700, fill: "#075985" }, "시작"));
+  }
+  if (end !== null) {
+    const b = box(end);
+    labels.push(s("line", { "data-shade": "end", x1: b.x + b.w - 3, x2: b.x + b.w - 3, y1: b.y, y2: b.y + b.h, stroke: "#ea580c", "stroke-width": 4 }));
+    labels.push(s("text", { x: b.x + b.w - 9, y: b.y + 14, "font-size": 11, "font-weight": 700, "text-anchor": "end", fill: "#9a3412" }, "종료"));
+  }
+  if (current !== null && current < total) {
+    const b = box(current);
+    labels.push(s("text", { x: b.x + b.w / 2, y: b.y + b.h - 5, "font-size": 11, "font-weight": 700, "text-anchor": "middle", fill: "#5b21b6" }, "연주 중"));
+  }
+  marks.replaceChildren(...labels);
+  sheet.querySelectorAll(".mbtn").forEach((button, i) => {
+    const tail = i === start ? ", 연습 시작 위치" : i === end ? ", 연습 종료 위치" : inRange(i) ? ", 반복 구간" : "";
+    button.setAttribute("aria-label", `${sc.parsed.measures[i].number}마디${tail}`);
+    button.setAttribute("aria-pressed", String(i === start || i === end));
+  });
+}
+
+const MAX_CANVAS_PIXELS = 16777216;
+async function renderPdfPage() {
+  const sc = score();
+  if (sc.kind !== "pages" || sc.source !== "pdf") return;
+  sheetState.pdfToken += 1;
+  const token = sheetState.pdfToken;
+  if (sheetState.pdfTask) { try { sheetState.pdfTask.cancel(); } catch (error) { /* already finished */ } }
+  const canvas = $("canvas", sheet);
+  if (!canvas) return;
+  try {
+    const page = await sc.pdf.getPage(sc.page + 1);
+    if (token !== sheetState.pdfToken) return;
+    const natural = page.getViewport({ scale: 1 });
+    let scale = (sheetWidth() / natural.width) * Math.min(window.devicePixelRatio || 1, 2);
+    const area = natural.width * natural.height * scale * scale;
+    if (area > MAX_CANVAS_PIXELS) scale *= Math.sqrt(MAX_CANVAS_PIXELS / area);
+    const viewport = page.getViewport({ scale });
+    const buffer = document.createElement("canvas");
+    buffer.width = Math.floor(viewport.width);
+    buffer.height = Math.floor(viewport.height);
+    sheetState.pdfTask = page.render({ canvasContext: buffer.getContext("2d"), viewport });
+    await sheetState.pdfTask.promise;
+    if (token !== sheetState.pdfToken) return;
+    canvas.width = buffer.width;
+    canvas.height = buffer.height;
+    canvas.getContext("2d").drawImage(buffer, 0, 0);
+    sc.aspect = natural.height / natural.width;
+  } catch (error) {
+    if (error && error.name === "RenderingCancelledException") return;
+    if (token === sheetState.pdfToken) toast("이 쪽을 표시하지 못했습니다. 다시 시도하거나 다른 쪽으로 이동해 주세요.", true);
+  }
+}
+
+function pointOf(event, target) {
+  const bounds = target.getBoundingClientRect();
+  return { x: clamp((event.clientX - bounds.left) / bounds.width, 0, 1), y: clamp((event.clientY - bounds.top) / bounds.height, 0, 1) };
+}
+const rectBetween = (a, b, page) => ({ page, x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) });
+
+/** Rebuilds the score surface for the active score (and page). */
+function buildSheet() {
+  const sc = score();
+  sheetState.draft = null;
+  sheetState.origin = null;
+  sheetState.pdfToken += 1;
+  sheet.replaceChildren();
+  if (sc.kind === "xml") {
+    const { svg, layout } = buildStaffSvg(sc.parsed, sc.name);
+    sheetState.layout = layout;
+    sheet.append(svg);
+    sc.parsed.measures.forEach((measure, i) => {
+      const b = measureBox(layout, sc.parsed, i);
+      sheet.append(h("button", {
+        type: "button", class: "mbtn",
+        style: { left: `${(b.x / layout.width) * 100}%`, top: `${(b.y / layout.height) * 100}%`, width: `${(b.w / layout.width) * 100}%`, height: `${(b.h / layout.height) * 100}%` },
+        on: { click: () => setMeasure(state.tool === "end" ? "end" : "start", i) },
+      }));
+    });
+  } else {
+    sheetState.layout = null;
+    if (sc.source === "image") {
+      sheet.append(sc.img);
+    } else {
+      const canvas = h("canvas", { role: "img", "aria-label": `${sc.name}, ${sc.page + 1}/${sc.pages}쪽` });
+      canvas.width = 1000;
+      canvas.height = Math.round(1000 * (sc.aspect || 1.414));
+      sheet.append(canvas);
+    }
+    const layer = h("div", { class: state.tool === "pan" ? "layer off" : "layer on" });
+    layer.addEventListener("pointerdown", (event) => {
+      if (state.tool === "pan") return;
+      if (layer.setPointerCapture) { try { layer.setPointerCapture(event.pointerId); } catch (error) { /* pointer already gone */ } }
+      sheetState.origin = pointOf(event, layer);
+    });
+    layer.addEventListener("pointermove", (event) => {
+      if (!sheetState.origin) return;
+      sheetState.draft = rectBetween(sheetState.origin, pointOf(event, layer), sc.page);
+      drawShades();
+    });
+    layer.addEventListener("pointerup", (event) => {
+      const from = sheetState.origin;
+      sheetState.origin = null;
+      sheetState.draft = null;
+      if (!from || state.tool === "pan") { drawShades(); return; }
+      const to = pointOf(event, layer);
+      let rect = rectBetween(from, to, sc.page);
+      if (rect.w < 0.012 && rect.h < 0.012) {
+        if (state.tool === "region") { drawShades(); return; }
+        const w = 0.14, hgt = Math.min(0.1, 0.09 / (sc.aspect || 1.414));
+        rect = { page: sc.page, x: clamp(to.x - w / 2, 0, 1 - w), y: clamp(to.y - hgt / 2, 0, 1 - hgt), w, h: hgt };
+      }
+      updateSelection(state.tool === "start" ? { startRect: rect } : state.tool === "end" ? { endRect: rect } : { region: rect });
+    });
+    layer.addEventListener("pointercancel", () => { sheetState.origin = null; sheetState.draft = null; drawShades(); });
+    sheet.append(h("div", { "data-layer": "shades", style: { position: "absolute", inset: "0", pointerEvents: "none" } }), layer);
+  }
+  sheet.style.width = `${sheetWidth()}px`;
+  drawShades();
+  if (sc.kind === "pages" && sc.source === "pdf") void renderPdfPage();
+}
+
+function sizeSheet() {
+  sheet.style.width = `${sheetWidth()}px`;
+  const sc = score();
+  if (sc.kind === "pages" && sc.source === "pdf") {
+    window.clearTimeout(sheetState.pdfTimer);
+    sheetState.pdfTimer = window.setTimeout(() => void renderPdfPage(), 200);
+  }
+}
+function setZoom(next) {
+  const zoom = clamp(Math.round(next * 100) / 100, 0.5, 4);
+  if (zoom === state.zoom) return;
+  state.zoom = zoom;
+  sizeSheet();
+  renderInfo();
+}
+
+/** Scrolls a point of the score (0..1 in score coordinates) to the middle of the viewport. */
+function scrollToPoint(point) {
+  if (!point) return;
+  const left = sheet.offsetLeft + point.x * sheet.offsetWidth - view.clientWidth / 2;
+  const top = sheet.offsetTop + point.y * sheet.offsetHeight - view.clientHeight / 2;
+  if (typeof view.scrollTo === "function") view.scrollTo({ left, top, behavior: "smooth" });
+  else { view.scrollLeft = left; view.scrollTop = top; }
+}
+function measureCenter(target, measure) {
+  if (target.kind !== "xml") return null;
+  const layout = layoutOf(target.parsed);
+  const b = measureBox(layout, target.parsed, measure);
+  return { x: (b.x + b.w / 2) / layout.width, y: (b.y + b.h / 2) / layout.height };
+}
+const rectCenter = (rect) => (rect ? { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 } : null);
+
+function renderAll() {
+  renderScores(); renderRecords(); renderInfo(); renderForm(); renderControls(); renderDots(-1); renderWarning();
+}
+
+/* ================================================================== */
+/* Selection, scores, pages                                            */
+/* ================================================================== */
+function updateSelection(patch) {
+  const id = score().id;
+  state.selections[id] = { ...(state.selections[id] || EMPTY_SELECTION), ...patch };
+  drawShades(); renderForm(); renderControls();
+}
+function setMeasure(kind, measure) {
+  const sel = selection();
+  let start = kind === "start" ? measure : sel.startMeasure;
+  let end = kind === "end" ? measure : sel.endMeasure;
+  if (start !== null && end !== null && end < start) [start, end] = [end, start];
+  updateSelection({ startMeasure: start, endMeasure: end });
+}
+function activate(id) {
+  if (practicing()) finish(false);
+  state.activeId = id;
+  const sc = score();
+  if (sc.kind === "xml" && (state.tool === "pan" || state.tool === "region")) state.tool = "start";
+  buildSheet();
+  renderAll();
+}
+function selectScore(id) { if (id !== state.activeId) activate(id); }
+function removeScore(id) {
+  const target = state.scores.find((x) => x.id === id);
+  if (!target || target.builtIn) return;
+  const wasActive = id === state.activeId;
+  state.scores = state.scores.filter((x) => x.id !== id);
+  delete state.selections[id];
+  if (target.pdf && typeof target.pdf.destroy === "function") void target.pdf.destroy();
+  if (wasActive) activate(STARTER.id); else renderScores();
+}
+function goPage(page) {
+  const sc = score();
+  if (sc.kind !== "pages") return;
+  const next = clamp(page, 0, sc.pages - 1);
+  if (next === sc.page) return;
+  sc.page = next;
+  buildSheet();
+  renderInfo();
+  view.scrollTop = 0;
+}
+async function addFiles(files) {
+  const busy = $("#busy");
+  for (const file of files.slice(0, 10)) {
+    busy.hidden = false;
+    $("span", busy).textContent = `${file.name} 여는 중…`;
+    try {
+      const loaded = await loadScoreFile(file);
+      state.scores.push(loaded);
+      activate(loaded.id);
+      toast(`${file.name} 악보를 열었습니다.`);
+    } catch (error) {
+      toast(errorText(error, "파일을 열지 못했습니다."), true);
+    } finally {
+      busy.hidden = true;
+    }
+  }
+}
+
+/* ================================================================== */
+/* Practice                                                            */
+/* ================================================================== */
+const repBpm = (rep) => (state.reps > 1 ? Math.round(state.bpm + ((state.targetBpm - state.bpm) * (rep - 1)) / (state.reps - 1)) : state.bpm);
+const wait = (ms, token) => new Promise((resolve) => { window.setTimeout(() => resolve(session.token === token), ms); });
+function setRun(patch) {
+  state.run = { ...state.run, ...patch };
+  renderControls();
+  drawShades();
+}
+function startPoint() {
+  const sc = score();
+  if (sc.kind === "xml") return measureCenter(sc, session.from);
+  const rect = selection().startRect || selection().region;
+  return rect && rect.page === sc.page ? rectCenter(rect) : null;
+}
+function rangeLabel() {
+  const sc = score();
+  if (sc.kind !== "xml") return sc.pages > 1 ? `${(selection().startRect || selection().region || { page: sc.page }).page + 1}쪽 지정 영역` : "지정 영역";
+  const list = sc.parsed.measures;
+  return `${list[session.from].number}–${list[session.to].number}마디`;
+}
+function finish(completed) {
+  metro.stop();
+  renderDots(-1);
+  session.token += 1;
+  if (session.startedAt > 0) {
+    const entry = {
+      id: newId(), scoreName: score().name, date: new Date().toISOString(),
+      durationSec: Math.max(1, Math.round((Date.now() - session.startedAt) / 1000)),
+      range: rangeLabel(), bpmFrom: repBpm(1), bpmTo: repBpm(session.rep),
+      repsDone: completed ? session.rep : session.rep - 1, instrument: state.instrument,
+    };
+    session.startedAt = 0;
+    commit((data) => ({ ...data, log: [entry, ...data.log].slice(0, 200) }), "연습 기록을 저장했습니다.");
+  }
+  state.run = completed ? { ...state.run, phase: "done", current: null } : IDLE;
+  renderControls();
+  drawShades();
+}
+async function beginRep(rep) {
+  const sc = score();
+  const tempo = repBpm(rep);
+  session.rep = rep; session.measure = session.from; session.beat = 0; session.first = true;
+  metro.bpm = tempo;
+  metro.beatsPerBar = sc.kind === "xml" ? sc.parsed.measures[session.from].beatCount : state.beatsPerBar;
+  setRun({ phase: "playing", rep, count: 0, current: sc.kind === "xml" ? session.from : null, bpm: tempo });
+  scrollToPoint(startPoint());
+  await metro.start();
+}
+async function finishRep() {
+  const token = session.token;
+  metro.stop();
+  renderDots(-1);
+  if (session.rep >= state.reps) { finish(true); return; }
+  for (let left = state.waitSec; left > 0; left -= 1) {
+    setRun({ phase: "rest", count: left, current: null });
+    if (!(await wait(1000, token))) return;
+  }
+  await beginRep(session.rep + 1);
+}
+metro.onBeat = (index) => {
+  renderDots(index % metro.beatsPerBar);
+  const sc = score();
+  if (state.run.phase !== "playing" || sc.kind !== "xml") return;
+  if (session.first) { session.first = false; return; }
+  session.beat += 1;
+  if (session.beat < sc.parsed.measures[session.measure].beatCount) return;
+  session.beat = 0;
+  session.measure += 1;
+  if (session.measure > session.to) { void finishRep(); return; }
+  setRun({ current: session.measure });
+  if (systemOf(session.measure) !== systemOf(session.measure - 1)) scrollToPoint(measureCenter(sc, session.measure));
+};
+async function startPractice() {
+  const sc = score();
+  const sel = selection();
+  if (sc.kind === "xml") {
+    const last = sc.parsed.measures.length - 1;
+    session.from = clamp(sel.startMeasure === null ? 0 : sel.startMeasure, 0, last);
+    session.to = clamp(sel.endMeasure === null ? last : sel.endMeasure, session.from, last);
+    if (sel.startMeasure === null) updateSelection({ startMeasure: 0 });
+  } else {
+    const rect = sel.startRect || sel.region;
+    if (!rect) { toast("악보에서 연습 시작 위치를 먼저 지정해 주세요.", true); return; }
+    if (rect.page !== sc.page) goPage(rect.page);
+  }
+  metro.stop();
+  session.token += 1;
+  session.startedAt = 0;
+  session.rep = 1;
+  const token = session.token;
+  scrollToPoint(startPoint());
+  try {
+    for (let count = 3; count > 0; count -= 1) {
+      setRun({ phase: "countdown", rep: 1, count, current: null, bpm: repBpm(1) });
+      await metro.blip(880);
+      if (!(await wait(1000, token))) return;
+    }
+    session.startedAt = Date.now();
+    await beginRep(1);
+  } catch (error) {
+    session.token += 1;
+    state.run = IDLE;
+    renderControls();
+    drawShades();
+    toast(errorText(error, "연습을 시작하지 못했습니다."), true);
+  }
+}
+function pause() { metro.stop(); renderDots(-1); setRun({ phase: "paused" }); }
+async function resume() { session.first = true; session.beat = 0; setRun({ phase: "playing" }); await metro.start(); }
+function nextRep() {
+  if (session.rep >= state.reps) { finish(true); return; }
+  session.rep += 1;
+  metro.bpm = repBpm(session.rep);
+  setRun({ rep: session.rep, bpm: metro.bpm });
+}
+async function toggleMetronome() {
+  if (metro.running) { metro.stop(); renderDots(-1); renderControls(); return; }
+  try {
+    metro.bpm = state.bpm;
+    metro.beatsPerBar = state.beatsPerBar;
+    await metro.start();
+    renderControls();
+  } catch (error) {
+    toast(errorText(error, "메트로놈을 시작하지 못했습니다."), true);
+  }
+}
+
+/* ================================================================== */
+/* Saved sections                                                      */
+/* ================================================================== */
+function clearEditing() {
+  state.editingId = null;
+  $("#section-name").value = "";
+  $("#memo").value = "";
+  renderForm();
+}
+function saveSection() {
+  const name = $("#section-name").value.trim();
+  if (!name || !hasStart()) return;
+  const sc = score();
+  const existing = state.store.data.sections.find((x) => x.id === state.editingId);
+  const section = {
+    id: existing ? existing.id : newId(), name, scoreName: sc.name, scoreKind: sc.kind, selection: { ...selection() },
+    bpm: state.bpm, targetBpm: state.targetBpm, reps: state.reps, waitSec: state.waitSec, instrument: state.instrument,
+    memo: $("#memo").value.trim(), createdAt: existing ? existing.createdAt : new Date().toISOString(),
+  };
+  commit((data) => ({
+    ...data,
+    sections: data.sections.some((x) => x.id === section.id) ? data.sections.map((x) => (x.id === section.id ? section : x)) : [section, ...data.sections],
+  }), existing ? `${name} 구간을 수정했습니다.` : `${name} 구간을 저장했습니다.`);
+  clearEditing();
+}
+function applySection(section, edit) {
+  const target = state.scores.find((x) => x.name === section.scoreName && x.kind === section.scoreKind);
+  if (!target) { toast(`“${section.scoreName}” 악보를 다시 올리면 이 구간을 불러올 수 있습니다.`, true); return; }
+  if (practicing()) finish(false);
+  let next = { ...section.selection };
+  if (target.kind === "xml") {
+    const last = target.parsed.measures.length - 1;
+    next.startMeasure = next.startMeasure === null ? null : clamp(next.startMeasure, 0, last);
+    next.endMeasure = next.endMeasure === null ? null : clamp(next.endMeasure, 0, last);
+  } else {
+    for (const key of ["startRect", "endRect", "region"]) if (next[key]) next[key] = { ...next[key], page: clamp(next[key].page, 0, target.pages - 1) };
+    const anchor = next.startRect || next.region;
+    if (anchor) target.page = anchor.page;
+  }
+  state.selections[target.id] = next;
+  Object.assign(state, { bpm: section.bpm, targetBpm: section.targetBpm, reps: section.reps, waitSec: section.waitSec, instrument: section.instrument, editingId: edit ? section.id : null });
+  $("#section-name").value = edit ? section.name : "";
+  $("#memo").value = edit ? section.memo : "";
+  activate(target.id);
+  const point = target.kind === "xml" ? measureCenter(target, next.startMeasure === null ? 0 : next.startMeasure) : rectCenter(next.startRect || next.region);
+  window.setTimeout(() => scrollToPoint(point), 80);
+}
+async function deleteSection(section) {
+  if (!(await confirmDialog(`“${section.name}” 구간을 삭제할까요?`, "삭제한 구간은 되돌릴 수 없습니다.", "삭제"))) return;
+  commit((data) => ({ ...data, sections: data.sections.filter((x) => x.id !== section.id) }), `${section.name} 구간을 삭제했습니다.`);
+  if (state.editingId === section.id) clearEditing();
+  $("#sections-h").focus();
+}
+
+/* ================================================================== */
+/* Events                                                              */
+/* ================================================================== */
+function bindNumber(id, min, max, apply, optional) {
+  const input = $(id);
+  input.addEventListener("input", () => {
+    const value = input.valueAsNumber;
+    if (input.value === "" && optional) apply(null);
+    else if (Number.isFinite(value) && value >= min() && value <= max()) apply(Math.round(value));
+  });
+  input.addEventListener("blur", () => renderForm());
+}
+function setStartBox(key, percent) {
+  if (percent === null) return;
+  const sc = score();
+  const base = selection().startRect || { page: sc.page, x: 0.1, y: 0.1, w: 0.14, h: 0.08 };
+  const next = { ...base, [key]: percent / 100 };
+  next.x = clamp(next.x, 0, 1 - next.w);
+  next.y = clamp(next.y, 0, 1 - next.h);
+  updateSelection({ startRect: next });
+}
+function applyTheme(theme) {
+  if (theme === "dark" || theme === "light") document.documentElement.setAttribute("data-theme", theme);
+  const dark = document.documentElement.getAttribute("data-theme") === "dark"
+    || (!document.documentElement.hasAttribute("data-theme") && typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  $("#btn-theme").setAttribute("aria-pressed", String(dark));
+  return dark;
+}
+
+function init() {
+  const measureCount = () => (score().kind === "xml" ? score().parsed.measures.length : 1);
+  const always = (n) => () => n;
+  bindNumber("#f-start", always(1), measureCount, (v) => setMeasure("start", v === null ? null : v - 1), true);
+  bindNumber("#f-end", always(1), measureCount, (v) => setMeasure("end", v === null ? null : v - 1), true);
+  bindNumber("#f-bx", always(0), always(99), (v) => setStartBox("x", v));
+  bindNumber("#f-by", always(0), always(99), (v) => setStartBox("y", v));
+  bindNumber("#f-bw", always(1), always(100), (v) => setStartBox("w", v));
+  bindNumber("#f-bh", always(1), always(100), (v) => setStartBox("h", v));
+  const setBpm = (v) => { state.bpm = v; if (!practicing()) metro.bpm = v; renderForm(); };
+  bindNumber("#bpm", always(30), always(240), setBpm);
+  $("#bpm-range").addEventListener("input", (event) => setBpm(Number(event.target.value)));
+  bindNumber("#reps", always(1), always(50), (v) => { state.reps = v; renderForm(); renderControls(); });
+  bindNumber("#target-bpm", always(30), always(240), (v) => { state.targetBpm = v; renderForm(); });
+  bindNumber("#wait", always(0), always(60), (v) => { state.waitSec = v; });
+
+  $("#btn-upload").addEventListener("click", () => $("#file").click());
+  $("#file").addEventListener("change", (event) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = "";
+    void addFiles(files);
+  });
+  $("#instrument").addEventListener("change", (event) => { state.instrument = event.target.value === "violin" ? "violin" : "piano"; });
+  $("#btn-theme").addEventListener("click", () => {
+    const next = applyTheme() ? "light" : "dark";
+    applyTheme(next);
+    try { window.localStorage.setItem(THEME_KEY, next); } catch (error) { /* the choice lasts for this visit only */ }
+  });
+  $("#btn-wipe").addEventListener("click", async () => {
+    if (!(await confirmDialog("저장한 구간과 연습 기록을 모두 삭제할까요?", "이 브라우저에 저장된 연습 구간, 연습 기록, 화면 설정이 지워지며 되돌릴 수 없습니다.", "모두 삭제"))) return;
+    try { window.localStorage.removeItem(THEME_KEY); } catch (error) { /* nothing stored */ }
+    commit(() => emptyStore(), "저장 데이터를 모두 삭제했습니다.");
+    clearEditing();
+  });
+  $("#btn-clear-log").addEventListener("click", async () => {
+    if (await confirmDialog("연습 기록을 모두 지울까요?", "저장한 연습 구간은 그대로 남습니다.", "기록 지우기")) commit((data) => ({ ...data, log: [] }), "연습 기록을 모두 지웠습니다.");
+  });
+  $("#btn-lib").addEventListener("click", () => {
+    const hidden = $("#grid").classList.toggle("no-lib");
+    $("#btn-lib").setAttribute("aria-expanded", String(!hidden));
+    sizeSheet();
+  });
+  document.querySelectorAll("[data-tool]").forEach((button) => button.addEventListener("click", () => { state.tool = button.getAttribute("data-tool"); renderInfo(); }));
+  $("#btn-prev-page").addEventListener("click", () => goPage(score().page - 1));
+  $("#btn-next-page").addEventListener("click", () => goPage(score().page + 1));
+  $("#btn-zoom-out").addEventListener("click", () => setZoom(state.zoom - 0.25));
+  $("#btn-zoom-in").addEventListener("click", () => setZoom(state.zoom + 0.25));
+  $("#btn-zoom-reset").addEventListener("click", () => setZoom(1));
+  view.addEventListener("wheel", (event) => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    setZoom(state.zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+  }, { passive: false });
+
+  const area = $("#score-area");
+  if (typeof area.requestFullscreen !== "function") $("#btn-full").hidden = true;
+  $("#btn-full").addEventListener("click", () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else area.requestFullscreen().catch(() => toast("전체 화면으로 전환하지 못했습니다.", true));
+  });
+  document.addEventListener("fullscreenchange", () => {
+    $("#btn-full").setAttribute("aria-pressed", String(Boolean(document.fullscreenElement)));
+    (document.fullscreenElement || document.body).append($("#toasts"));
+    sizeSheet();
+  });
+
+  view.addEventListener("dragover", (event) => { event.preventDefault(); view.classList.add("dropping"); $("#drop").hidden = false; });
+  view.addEventListener("dragleave", () => { view.classList.remove("dropping"); $("#drop").hidden = true; });
+  view.addEventListener("drop", (event) => {
+    event.preventDefault();
+    view.classList.remove("dropping");
+    $("#drop").hidden = true;
+    void addFiles(Array.from((event.dataTransfer && event.dataTransfer.files) || []));
+  });
+
+  $("#btn-start").addEventListener("click", () => void startPractice());
+  $("#btn-pause").addEventListener("click", pause);
+  $("#btn-resume").addEventListener("click", () => void resume());
+  $("#btn-stop").addEventListener("click", () => finish(false));
+  $("#btn-next-rep").addEventListener("click", nextRep);
+  $("#btn-prev-measure").addEventListener("click", () => { const m = selection().startMeasure; setMeasure("start", (m === null ? 0 : m) - 1); scrollToPoint(measureCenter(score(), selection().startMeasure || 0)); });
+  $("#btn-next-measure").addEventListener("click", () => { const m = selection().startMeasure; setMeasure("start", (m === null ? -1 : m) + 1); scrollToPoint(measureCenter(score(), selection().startMeasure || 0)); });
+  $("#btn-metro").addEventListener("click", () => void toggleMetronome());
+
+  $("#beats").addEventListener("change", (event) => { state.beatsPerBar = Number(event.target.value) || 4; if (!practicing()) metro.beatsPerBar = state.beatsPerBar; renderDots(-1); });
+  $("#accent").addEventListener("change", (event) => { metro.accent = event.target.checked; });
+  $("#volume").addEventListener("input", (event) => { metro.volume = Number(event.target.value) / 100; $("#volume-label").textContent = `음량 ${event.target.value}%`; });
+
+  $("#section-form").addEventListener("submit", (event) => { event.preventDefault(); saveSection(); });
+  $("#section-name").addEventListener("input", renderForm);
+  $("#btn-cancel-edit").addEventListener("click", clearEditing);
+
+  window.addEventListener("storage", (event) => {
+    if (event.key !== null && event.key !== STORAGE_KEY) return;
+    const fresh = readStore();
+    if (fresh.status === "ok") { state.store = fresh; renderRecords(); renderWarning(); }
+  });
+  if (typeof window.ResizeObserver !== "undefined") new window.ResizeObserver(() => sizeSheet()).observe(view);
+  else window.addEventListener("resize", sizeSheet);
+
+  let savedTheme = null;
+  try { savedTheme = window.localStorage.getItem(THEME_KEY); } catch (error) { /* storage unavailable */ }
+  applyTheme(savedTheme);
+  buildSheet();
+  renderAll();
+}
+
+window.PracticeStudio = { parseMusicXml, parseMidi, readMxl, zipEntries, loadScoreFile, state, metro };
+init();
+})();
+</script>
+</body>
+</html>
